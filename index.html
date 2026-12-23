@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cukhhin</title>
+<style>
+body{background:#f7f3ec;font-family:arial,sans-serif;font-size:13px;margin:8px;padding-bottom:70px}
+body.dark{background:#0a0a0c;color:#eee}
+#banner{width:calc(100% + 16px);margin:-8px 0 8px -8px;display:block}
+.form{margin:auto;width:95%;max-width:360px;display:none}
+.form td{background:#eeaa88;font-weight:bold;padding:3px;color:#000}
+input,textarea,select{width:100%;box-sizing:border-box}
+.thread{background:#ece5d8;border-radius:8px;padding:8px;margin:10px 0;color:#000;max-width:600px}
+body.dark .thread{background:#1c1d21;color:#eee}
+.name{color:#117743;font-weight:bold}
+.board{color:#af0a0f;font-weight:bold}
+.chan{cursor:pointer;text-decoration:underline}
+.green{color:#789922}
+.postimg{max-width:250px;display:block;margin:5px 0;border-radius:6px}
+#preview{max-width:150px;display:none;margin:5px 0}
+.vbtn{border:0;background:none;padding:2px;cursor:pointer}
+.vbtn img{width:34px;height:34px;object-fit:cover;border-radius:50%;background:#fff;vertical-align:middle;pointer-events:none}
+.delBtn{border:0;background:none;cursor:pointer;vertical-align:middle;padding:2px}
+.delBtn svg{width:28px;height:28px;vertical-align:middle}
+.reportBtn{cursor:pointer;vertical-align:middle}
+#chanHead{display:none;background:#eeaa88;color:#000;padding:8px;border-radius:8px;margin:8px 0}
+#chanBanner{width:100%;max-height:160px;object-fit:cover;border-radius:8px;display:none}
+#chanAvatar{width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle;display:none;background:#fff}
+.chanAva{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;display:none}
+.userAva{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle}
+#formLogo{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;display:none;background:#fff}
+.foot{font-size:11px;opacity:.85;margin:2px 0 2px 14px}
+.crow{display:flex;gap:4px;margin-top:6px}
+.crow input{flex:1}
+#settings,#mePanel,#boardPanel{display:none;background:#eeaa88;color:#000;padding:8px;border-radius:8px;margin:8px 0}
+#ownerEdit{display:none}
+#bottomBar{position:fixed;left:0;right:0;bottom:0;background:#eeaa88;display:flex;z-index:10}
+#bottomBar button{flex:1;height:55px;font-size:16px;background:none;border:0;cursor:pointer;color:#000}
+#navPlus{font-size:30px!important;display:block!important}
+#myAvatar{width:80px;height:80px;border-radius:50%;object-fit:cover;background:#fff}
+.flag{font-size:20px;vertical-align:middle}
+.flagimg{width:28px;height:20px;object-fit:cover;vertical-align:middle;border-radius:3px}
+#vpnError,#vpnReason{display:none;position:fixed;inset:0;z-index:99;padding:30px;text-align:center}
+#vpnError{background:#000;color:#f00}
+#vpnError h1{font-size:32px;margin-top:30vh}
+#vpnError button{font-size:20px;padding:12px 20px;cursor:pointer}
+#vpnReason{background:#fff;color:#000;font-size:20px}
+#vpnReason div{margin-top:25vh;line-height:1.6}
+.rec{background:#fff;color:#000;border-radius:8px;padding:8px;margin:8px 0;cursor:pointer}
+#cropBox{display:none;position:fixed;inset:0;background:#000;z-index:98;color:#fff;text-align:center;padding:20px}
+#cropFrame{width:280px;height:280px;margin:20px auto;overflow:hidden;border:3px solid #fff;border-radius:50%;position:relative;touch-action:none;background:#222}
+#cropImg{position:absolute;left:0;top:0;max-width:none;cursor:move}
+#cropZoom{width:280px}
+#privacyRow{display:none}
+#reportBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:97;padding:30px}
+#reportInner{background:#fff;color:#000;border-radius:8px;padding:15px;max-width:400px;margin:15vh auto}
+</style>
+</head>
+<body>
+<div id="vpnError">
+<h1>/VPNusererroror/</h1>
+<button id="vpnWhy">¿узнать причину?</button>
+</div>
+<div id="vpnReason">
+<div>
+<span id="vpnText">пожалуйста пользователь выключите Vpn<br>
+при не выполнение этих действий ваш Ip будет забанен вернуть его можно только через 7 дней</span>
+<br><br>
+<button id="vpnCheckAgain">Я выключил VPN, проверить</button>
+</div>
+</div>
+<div id="cropBox">
+<h3 data-t="crop">Обрезать фотографию</h3>
+<div id="cropFrame"><img id="cropImg"></div>
+<input type="range" id="cropZoom" min="50" max="300" value="100"><br>
+<button id="cropSave" data-t="cropSave">Обрезать и сохранить</button>
+<button id="cropCancel" data-t="cancel">Отмена</button>
+</div>
+<div id="reportBox">
+<div id="reportInner">
+<h3>Report</h3>
+<div id="reportWhat"></div><br>
+<label><span data-t="whatHappened">Что случилось?</span>
+<textarea id="reportReason" rows="4"></textarea></label><br>
+<button id="reportSend" data-t="sendReport">Отправить жалобу</button>
+<button id="reportCancel" data-t="cancel">Отмена</button>
+</div>
+</div>
+<img id="banner" src="https://files.catbox.moe/hx7sq6.jpg">
+<div>v37 <span id="myid"></span></div>
+<div id="settings">
+<b data-t="settings">Настройки</b><br><br>
+<button id="themeBtn" data-t="theme">Тема: светлая/тёмная</button><br><br>
+<label><span data-t="language">Язык</span>
+<select id="langSel">
+<option value="ru">Русский</option>
+<option value="en">English</option>
+<option value="ja">日本語</option>
+<option value="es">Español</option>
+</select></label>
+</div>
+<div id="mePanel">
+<b data-t="me">Я</b><br>
+<img id="myAvatar" src="https://files.catbox.moe/o51xuc.png"><br>
+<span id="meId"></span> <span id="meFlag"></span><br><br>
+<label><span data-t="myAvatar">Моя аватарка</span>
+<input type="file" id="myAvaFile" accept="image/*"></label>
+<div id="avaInfo"></div><br>
+<label><span data-t="country">Страна</span>
+<select id="countrySel"></select></label>
+<button id="saveCountry" data-t="save">Сохранить</button>
+<button id="toCukhhinia" data-t="becomeCuk">Стать Cukhhinia 🇺🇳</button>
+<div id="countryInfo"></div>
+</div>
+<div id="boardPanel">
+<b data-t="board">Борд</b><br><br>
+<input id="searchInput" placeholder="Поиск">
+<button id="searchBtn" data-t="search">Поиск</button>
+<div id="searchCount"></div>
+<h3 data-t="recommend">Рекомендации</h3>
+<div id="recList"></div>
+</div>
+<div id="feed">
+<div id="subs"></div>
+<div id="chanHead">
+<img id="chanBanner">
+<div>
+<button id="backBtn">← <span data-t="all">Все патчи</span></button>
+<img id="chanAvatar">
+<b id="chanName"></b>
+<span id="chanPrivacy"></span>
+<span id="subCount"></span>
+<button id="subBtn" data-t="subscribe">Подписаться</button>
+</div>
+<div id="ownerInfo"></div>
+<div id="ownerEdit">
+<button id="privacyBtn"></button><br>
+<label><span data-t="chanLogo">Логотип канала</span>
+<input type="file" id="avaFile" accept="image/*"></label><br>
+<label><span data-t="chanBanner">Баннер канала</span>
+<input type="file" id="banFile" accept="image/*"></label>
+</div>
+</div>
+<hr>
+<table class="form" id="form">
+<tr><td data-t="type">Тип</td><td>
+<select id="type">
+<option value="/C/">/C/ Cukhhin posts</option>
+<option value="/Ch/">/Ch/ channel</option>
+</select> <img id="formLogo"></td></tr>
+<tr id="privacyRow"><td data-t="channelKind">Канал</td><td>
+<select id="privacySel">
+<option value="public" data-t="public">Публичный</option>
+<option value="private" data-t="private">Приватный</option>
+</select></td></tr>
+<tr><td data-t="subject">Тема</td><td><input id="subject" placeholder="cats"></td></tr>
+<tr><td data-t="picture">Картинка</td><td>
+<input type="file" id="file" accept="image/*">
+<img id="preview"></td></tr>
+<tr><td data-t="comment">Комментарий</td><td><textarea id="text" rows="4"></textarea></td></tr>
+<tr><td></td><td><button id="send" data-t="create">Создать патчу</button></td></tr>
+</table>
+<div id="empty" data-t="empty">Пока пусто. Никто не сделал патчу. 0</div>
+<div id="posts"></div>
+</div>
+<div id="bottomBar">
+<button id="navSettings" data-t="settings">Настройки</button>
+<button id="navPlus">+</button>
+<button id="navBoard" data-t="board">Борд</button>
+<button id="navMe" data-t="me">Я</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+<script>
+let DEFAULT_AVA='https://files.catbox.moe/o51xuc.png';
+let TRASH='<svg viewBox="0 0 24 24" fill="#e60000"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z" fill-rule="evenodd"/></svg>';
+function checkVpn(){
+  fetch('https://ipwho.is/')
+  .then(function(r){return r.json();})
+  .then(function(d){
+    let s=d.security||{};
+    if(s.vpn||s.proxy||s.tor){
+      document.getElementById('vpnError').style.display='block';
+    }else{
+      document.getElementById('vpnError').style.display='none';
+      document.getElementById('vpnReason').style.display='none';
+    }
+  })
+  .catch(function(){});
+}
+document.getElementById('vpnWhy').onclick=function(){
+  document.getElementById('vpnError').style.display='none';
+  document.getElementById('vpnReason').style.display='block';
+};
+document.getElementById('vpnCheckAgain').onclick=function(){
+  document.getElementById('vpnReason').style.display='none';
+  checkVpn();
+};
+checkVpn();
+
+let mem={};
+function sget(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
+let myId=sget('cukhhin-id');
+if(!myId){myId=Math.random().toString(36).slice(2,8);sset('cukhhin-id',myId);}
+document.getElementById('myid').textContent='ID: '+myId;
+document.getElementById('meId').textContent='ID: '+myId;
+let imgData='',shown={},points={},board=null,votes=null,comments=null;
+let subsNode=null,chanInfo=null,profiles=null,currentChan='',chanData={},userData={};
+let mySubs=JSON.parse(sget('cukhhin-subs')||'[]');
+let myAvatar=sget('cukhhin-my-avatar')||'';
+let myCountry=sget('cukhhin-country')||'CUK';
+let subCounts={},allPosts={},view='feed',reportPost=null,reportId='';
+
+function flagHtml(code){
+  if(!code||code=='CUK')
+    return '<span class="flag" title="Cukhhinia">🇺🇳</span>';
+  if(code=='RU')
+    return '<img class="flagimg" title="Россия" src="https://files.catbox.moe/wyzxzj.png">';
+  if(code.length!=2)return '';
+  let f=String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));
+  return '<span class="flag" title="'+code+'">'+f+'</span>';
+}
+
+let T={
+ru:{settings:'Настройки',board:'Борд',me:'Я',theme:'Тема: светлая/тёмная',language:'Язык',myAvatar:'Моя аватарка',country:'Страна',save:'Сохранить',becomeCuk:'Стать Cukhhinia 🇺🇳',all:'Все патчи',subscribe:'Подписаться',unsubscribe:'Отписаться',chanLogo:'Логотип канала',chanBanner:'Баннер канала',type:'Тип',subject:'Тема',picture:'Картинка',comment:'Комментарий',create:'Создать патчу',empty:'Пока пусто. Никто не сделал патчу. 0',reply:'Ответить',foot:'сноска...',subs:'Подписки: ',creator:'Создатель',you:'ты',subCount:'Сабов',canChange:'Можно менять',nextIn:'Следующая смена через',days:'дн.',countryWait:'Обычную страну через',cukAlways:'в Cukhhinia можно всегда',writeTopic:'Напиши тему или комментарий',avaWeek:'Аватарку можно менять раз в неделю',country90:'Страну можно менять раз в 90 дней, но в Cukhhinia можно всегда',vpnWhy:'¿узнать причину?',vpnText:'пожалуйста пользователь выключите Vpn<br>при не выполнение этих действий ваш Ip будет забанен вернуть его можно только через 7 дней',vpnAgain:'Я выключил VPN, проверить',search:'Поиск',recommend:'Рекомендации',found:'Найдено',crop:'Обрезать фотографию',cropSave:'Обрезать и сохранить',cancel:'Отмена',delConfirm:'Удалить свою патчу?',channelKind:'Канал',public:'Публичный',private:'Приватный',makePublic:'Сделать публичным',makePrivate:'Сделать приватным',needSub:'Сначала подпишись на этот канал',privateNo:'Это приватный канал, патчить может только создатель',noSpace:'В теме нельзя ставить пробел',whatHappened:'Что случилось?',sendReport:'Отправить жалобу',complaintOn:'Жалоба на'},
+en:{settings:'Settings',board:'Board',me:'Me',theme:'Theme: light/dark',language:'Language',myAvatar:'My avatar',country:'Country',save:'Save',becomeCuk:'Become Cukhhinia 🇺🇳',all:'All patches',subscribe:'Subscribe',unsubscribe:'Unsubscribe',chanLogo:'Channel logo',chanBanner:'Channel banner',type:'Type',subject:'Subject',picture:'Picture',comment:'Comment',create:'Create patch',empty:'Empty. Nobody made a patch. 0',reply:'Reply',foot:'footnote...',subs:'Subscriptions: ',creator:'Creator',you:'you',subCount:'Subs',canChange:'You can change it',nextIn:'Next change in',days:'days',countryWait:'Normal country in',cukAlways:'Cukhhinia is always allowed',writeTopic:'Write a subject or comment',avaWeek:'Avatar can be changed once a week',country90:'Country can be changed once in 90 days, but Cukhhinia is always allowed',vpnWhy:'¿find out why?',vpnText:'please user turn off your VPN<br>if you do not do this your IP will be banned and can only be returned after 7 days',vpnAgain:'I turned off VPN, check',search:'Search',recommend:'Recommendations',found:'Found',crop:'Crop photo',cropSave:'Crop and save',cancel:'Cancel',delConfirm:'Delete your patch?',channelKind:'Channel',public:'Public',private:'Private',makePublic:'Make public',makePrivate:'Make private',needSub:'Subscribe to this channel first',privateNo:'This is a private channel, only the creator can patch',noSpace:'No spaces in the subject',whatHappened:'What happened?',sendReport:'Send report',complaintOn:'Complaint about'},
+ja:{settings:'設定',board:'ボード',me:'私',theme:'テーマ: 明/暗',language:'言語',myAvatar:'私のアバター',country:'国',save:'保存',becomeCuk:'Cukhhiniaになる 🇺🇳',all:'全パッチ',subscribe:'登録',unsubscribe:'登録解除',chanLogo:'チャンネルロゴ',chanBanner:'チャンネルバナー',type:'種類',subject:'テーマ',picture:'画像',comment:'コメント',create:'パッチを作る',empty:'空です。誰もパッチを作っていません。0',reply:'返信',foot:'注釈...',subs:'登録中: ',creator:'作成者',you:'あなた',subCount:'登録者',canChange:'変更できます',nextIn:'次の変更まで',days:'日',countryWait:'通常の国まで',cukAlways:'CukhhiniaはいつでもOK',writeTopic:'テーマかコメントを書いて',avaWeek:'アバターは週に1回だけ変更できます',country90:'国は90日に1回だけ変更できます。CukhhiniaはいつでもOK',vpnWhy:'¿理由を知る?',vpnText:'VPNを切ってください<br>切らないとIPが禁止され、7日後にだけ戻ります',vpnAgain:'VPNを切った、確認',search:'検索',recommend:'おすすめ',found:'見つかった',crop:'写真を切り取る',cropSave:'切り取って保存',cancel:'キャンセル',delConfirm:'自分のパッチを消す？',channelKind:'チャンネル',public:'公開',private:'非公開',makePublic:'公開にする',makePrivate:'非公開にする',needSub:'まずこのチャンネルを登録して',privateNo:'非公開チャンネルです。作成者だけパッチできます',noSpace:'テーマにスペースはダメ',whatHappened:'何があった？',sendReport:'報告を送る',complaintOn:'報告対象'},
+es:{settings:'Ajustes',board:'Tablero',me:'Yo',theme:'Tema: claro/oscuro',language:'Idioma',myAvatar:'Mi avatar',country:'País',save:'Guardar',becomeCuk:'Ser Cukhhinia 🇺🇳',all:'Todos los parches',subscribe:'Suscribirse',unsubscribe:'Cancelar suscripción',chanLogo:'Logo del canal',chanBanner:'Banner del canal',type:'Tipo',subject:'Tema',picture:'Imagen',comment:'Comentario',create:'Crear parche',empty:'Vacío. Nadie hizo un parche. 0',reply:'Responder',foot:'nota...',subs:'Suscripciones: ',creator:'Creador',you:'tú',subCount:'Subs',canChange:'Puedes cambiarlo',nextIn:'Próximo cambio en',days:'días',countryWait:'País normal en',cukAlways:'Cukhhinia siempre se puede',writeTopic:'Escribe un tema o comentario',avaWeek:'El avatar se puede cambiar una vez por semana',country90:'El país se puede cambiar una vez en 90 días, pero Cukhhinia siempre se puede',vpnWhy:'¿saber la razón?',vpnText:'por favor usuario apague su VPN<br>si no lo hace su IP será bloqueada y solo volverá después de 7 días',vpnAgain:'Apagué la VPN, comprobar',search:'Buscar',recommend:'Recomendaciones',found:'Encontrado',crop:'Recortar foto',cropSave:'Recortar y guardar',cancel:'Cancelar',delConfirm:'¿Borrar tu parche?',channelKind:'Canal',public:'Público',private:'Privado',makePublic:'Hacer público',makePrivate:'Hacer privado',needSub:'Suscríbete primero a este canal',privateNo:'Es un canal privado, solo el creador puede publicar',noSpace:'Sin espacios en el tema',whatHappened:'¿Qué pasó?',sendReport:'Enviar reporte',complaintOn:'Queja sobre'}
+};
+let lang=sget('cukhhin-lang')||'ru';
+function applyLang(){
+  document.querySelectorAll('[data-t]').forEach(function(el){
+    let k=el.dataset.t;
+    if(T[lang][k])el.textContent=T[lang][k];
+  });
+  document.getElementById('langSel').value=lang;
+  document.getElementById('searchInput').placeholder=T[lang].search;
+  document.getElementById('vpnWhy').textContent=T[lang].vpnWhy;
+  document.getElementById('vpnText').innerHTML=T[lang].vpnText;
+  document.getElementById('vpnCheckAgain').textContent=T[lang].vpnAgain;
+  document.getElementById('subCount').textContent=
+    T[lang].subCount+': '+(subCounts[currentChan]||0);
+  if(currentChan){
+    document.getElementById('subBtn').textContent=
+      mySubs.includes(currentChan)?T[lang].unsubscribe:T[lang].subscribe;
+    applyChanInfo(currentChan);
+  }
+  drawSubs();drawMe();drawRec();
+}
+document.getElementById('langSel').onchange=function(){
+  lang=this.value;sset('cukhhin-lang',lang);applyLang();
+};
+document.getElementById('reportCancel').onclick=function(){
+  document.getElementById('reportBox').style.display='none';
+};
+document.getElementById('reportSend').onclick=function(){
+  let reason=document.getElementById('reportReason').value;
+  let p=reportPost||{};
+  let subject='Report Cukhhin No. '+(p.num||'');
+  let body=T[lang].whatHappened+'\n'+reason+
+    '\n\n'+T[lang].complaintOn+': '+(p.type||'')+(p.subject||'')+
+    '\nNo. '+(p.num||'')+
+    '\nID: '+(p.uid||'')+
+    '\nPost ID: '+reportId+
+    '\nText: '+(p.text||'')+
+    '\nReporter ID: '+myId;
+  location.href='mailto:cukhhinreportbot@gmail.com?subject='+
+    encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  document.getElementById('reportBox').style.display='none';
+};
+
+let codes='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SZ SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW PS TW XK'.split(' ');
+let countrySel=document.getElementById('countrySel');
+let cukOpt=document.createElement('option');
+cukOpt.value='CUK';cukOpt.textContent='Cukhhinia 🇺🇳';
+countrySel.appendChild(cukOpt);
+try{
+  let dn=new Intl.DisplayNames([lang],{type:'region'});
+  codes.forEach(function(c){
+    let o=document.createElement('option');
+    o.value=c;o.textContent=dn.of(c)+' ('+c+')';
+    countrySel.appendChild(o);
+  });
+}catch(e){
+  codes.forEach(function(c){
+    let o=document.createElement('option');
+    o.value=c;o.textContent=c;countrySel.appendChild(o);
+  });
+}
+countrySel.value=myCountry;
+
+function daysLeft(key,days){
+  let last=Number(sget(key)||0);
+  if(!last)return 0;
+  let left=last+days*86400000-Date.now();
+  return left>0?Math.ceil(left/86400000):0;
+}
+function drawMe(){
+  document.getElementById('myAvatar').src=myAvatar||DEFAULT_AVA;
+  document.getElementById('meFlag').innerHTML=
+    flagHtml(myCountry)+' '+(myCountry=='CUK'?'Cukhhinia':myCountry);
+  let a=daysLeft('cukhhin-ava-time',7);
+  document.getElementById('avaInfo').textContent=
+    a?(T[lang].nextIn+' '+a+' '+T[lang].days):T[lang].canChange;
+  let c=daysLeft('cukhhin-country-time',90);
+  document.getElementById('countryInfo').textContent=
+    c?(T[lang].countryWait+' '+c+' '+T[lang].days+', '+T[lang].cukAlways)
+     :(T[lang].canChange+', '+T[lang].cukAlways);
+}
+function setCountry(code){
+  myCountry=code;
+  countrySel.value=code;
+  sset('cukhhin-country',code);
+  userData[myId]=userData[myId]||{};
+  userData[myId].country=code;
+  if(profiles)profiles.get(myId).put({avatar:myAvatar,country:code});
+  drawMe();applyUser(myId);
+}
+
+let crop={x:0,y:0,scale:1,base:1,drag:false,sx:0,sy:0};
+let cropImg=document.getElementById('cropImg');
+function drawCrop(){
+  let w=cropImg.naturalWidth*crop.base*crop.scale;
+  let h=cropImg.naturalHeight*crop.base*crop.scale;
+  cropImg.style.width=w+'px';
+  cropImg.style.height=h+'px';
+  cropImg.style.left=crop.x+'px';
+  cropImg.style.top=crop.y+'px';
+}
+d
