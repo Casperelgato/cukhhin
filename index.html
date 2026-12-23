@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -88,7 +88,7 @@ body.dark .thread{background:#1c1d21;color:#eee}
 </div>
 </div>
 <img id="banner" src="https://files.catbox.moe/hx7sq6.jpg">
-<div>v37 <span id="myid"></span></div>
+<div>v38 <span id="myid"></span></div>
 <div id="settings">
 <b data-t="settings">Настройки</b><br><br>
 <button id="themeBtn" data-t="theme">Тема: светлая/тёмная</button><br><br>
@@ -170,9 +170,14 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <button id="navBoard" data-t="board">Борд</button>
 <button id="navMe" data-t="me">Я</button>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 <script>
+let mem={};
+function sget(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
+let myId=sget('cukhhin-id');
+if(!myId){myId=Math.random().toString(36).slice(2,8);sset('cukhhin-id',myId);}
+document.getElementById('myid').textContent='ID: '+myId;
+document.getElementById('meId').textContent='ID: '+myId;
 let DEFAULT_AVA='https://files.catbox.moe/o51xuc.png';
 let TRASH='<svg viewBox="0 0 24 24" fill="#e60000"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z" fill-rule="evenodd"/></svg>';
 function checkVpn(){
@@ -198,21 +203,12 @@ document.getElementById('vpnCheckAgain').onclick=function(){
   checkVpn();
 };
 checkVpn();
-
-let mem={};
-function sget(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
-function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
-let myId=sget('cukhhin-id');
-if(!myId){myId=Math.random().toString(36).slice(2,8);sset('cukhhin-id',myId);}
-document.getElementById('myid').textContent='ID: '+myId;
-document.getElementById('meId').textContent='ID: '+myId;
 let imgData='',shown={},points={},board=null,votes=null,comments=null;
 let subsNode=null,chanInfo=null,profiles=null,currentChan='',chanData={},userData={};
 let mySubs=JSON.parse(sget('cukhhin-subs')||'[]');
 let myAvatar=sget('cukhhin-my-avatar')||'';
 let myCountry=sget('cukhhin-country')||'CUK';
 let subCounts={},allPosts={},view='feed',reportPost=null,reportId='';
-
 function flagHtml(code){
   if(!code||code=='CUK')
     return '<span class="flag" title="Cukhhinia">🇺🇳</span>';
@@ -222,7 +218,6 @@ function flagHtml(code){
   let f=String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));
   return '<span class="flag" title="'+code+'">'+f+'</span>';
 }
-
 let T={
 ru:{settings:'Настройки',board:'Борд',me:'Я',theme:'Тема: светлая/тёмная',language:'Язык',myAvatar:'Моя аватарка',country:'Страна',save:'Сохранить',becomeCuk:'Стать Cukhhinia 🇺🇳',all:'Все патчи',subscribe:'Подписаться',unsubscribe:'Отписаться',chanLogo:'Логотип канала',chanBanner:'Баннер канала',type:'Тип',subject:'Тема',picture:'Картинка',comment:'Комментарий',create:'Создать патчу',empty:'Пока пусто. Никто не сделал патчу. 0',reply:'Ответить',foot:'сноска...',subs:'Подписки: ',creator:'Создатель',you:'ты',subCount:'Сабов',canChange:'Можно менять',nextIn:'Следующая смена через',days:'дн.',countryWait:'Обычную страну через',cukAlways:'в Cukhhinia можно всегда',writeTopic:'Напиши тему или комментарий',avaWeek:'Аватарку можно менять раз в неделю',country90:'Страну можно менять раз в 90 дней, но в Cukhhinia можно всегда',vpnWhy:'¿узнать причину?',vpnText:'пожалуйста пользователь выключите Vpn<br>при не выполнение этих действий ваш Ip будет забанен вернуть его можно только через 7 дней',vpnAgain:'Я выключил VPN, проверить',search:'Поиск',recommend:'Рекомендации',found:'Найдено',crop:'Обрезать фотографию',cropSave:'Обрезать и сохранить',cancel:'Отмена',delConfirm:'Удалить свою патчу?',channelKind:'Канал',public:'Публичный',private:'Приватный',makePublic:'Сделать публичным',makePrivate:'Сделать приватным',needSub:'Сначала подпишись на этот канал',privateNo:'Это приватный канал, патчить может только создатель',noSpace:'В теме нельзя ставить пробел',whatHappened:'Что случилось?',sendReport:'Отправить жалобу',complaintOn:'Жалоба на'},
 en:{settings:'Settings',board:'Board',me:'Me',theme:'Theme: light/dark',language:'Language',myAvatar:'My avatar',country:'Country',save:'Save',becomeCuk:'Become Cukhhinia 🇺🇳',all:'All patches',subscribe:'Subscribe',unsubscribe:'Unsubscribe',chanLogo:'Channel logo',chanBanner:'Channel banner',type:'Type',subject:'Subject',picture:'Picture',comment:'Comment',create:'Create patch',empty:'Empty. Nobody made a patch. 0',reply:'Reply',foot:'footnote...',subs:'Subscriptions: ',creator:'Creator',you:'you',subCount:'Subs',canChange:'You can change it',nextIn:'Next change in',days:'days',countryWait:'Normal country in',cukAlways:'Cukhhinia is always allowed',writeTopic:'Write a subject or comment',avaWeek:'Avatar can be changed once a week',country90:'Country can be changed once in 90 days, but Cukhhinia is always allowed',vpnWhy:'¿find out why?',vpnText:'please user turn off your VPN<br>if you do not do this your IP will be banned and can only be returned after 7 days',vpnAgain:'I turned off VPN, check',search:'Search',recommend:'Recommendations',found:'Found',crop:'Crop photo',cropSave:'Crop and save',cancel:'Cancel',delConfirm:'Delete your patch?',channelKind:'Channel',public:'Public',private:'Private',makePublic:'Make public',makePrivate:'Make private',needSub:'Subscribe to this channel first',privateNo:'This is a private channel, only the creator can patch',noSpace:'No spaces in the subject',whatHappened:'What happened?',sendReport:'Send report',complaintOn:'Complaint about'},
@@ -261,16 +256,13 @@ document.getElementById('reportSend').onclick=function(){
   let subject='Report Cukhhin No. '+(p.num||'');
   let body=T[lang].whatHappened+'\n'+reason+
     '\n\n'+T[lang].complaintOn+': '+(p.type||'')+(p.subject||'')+
-    '\nNo. '+(p.num||'')+
-    '\nID: '+(p.uid||'')+
-    '\nPost ID: '+reportId+
-    '\nText: '+(p.text||'')+
+    '\nNo. '+(p.num||'')+'\nID: '+(p.uid||'')+
+    '\nPost ID: '+reportId+'\nText: '+(p.text||'')+
     '\nReporter ID: '+myId;
   location.href='mailto:cukhhinreportbot@gmail.com?subject='+
     encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   document.getElementById('reportBox').style.display='none';
 };
-
 let codes='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SZ SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW PS TW XK'.split(' ');
 let countrySel=document.getElementById('countrySel');
 let cukOpt=document.createElement('option');
@@ -290,7 +282,6 @@ try{
   });
 }
 countrySel.value=myCountry;
-
 function daysLeft(key,days){
   let last=Number(sget(key)||0);
   if(!last)return 0;
@@ -310,23 +301,433 @@ function drawMe(){
      :(T[lang].canChange+', '+T[lang].cukAlways);
 }
 function setCountry(code){
-  myCountry=code;
-  countrySel.value=code;
+  myCountry=code;countrySel.value=code;
   sset('cukhhin-country',code);
   userData[myId]=userData[myId]||{};
   userData[myId].country=code;
   if(profiles)profiles.get(myId).put({avatar:myAvatar,country:code});
   drawMe();applyUser(myId);
 }
-
 let crop={x:0,y:0,scale:1,base:1,drag:false,sx:0,sy:0};
 let cropImg=document.getElementById('cropImg');
 function drawCrop(){
   let w=cropImg.naturalWidth*crop.base*crop.scale;
   let h=cropImg.naturalHeight*crop.base*crop.scale;
-  cropImg.style.width=w+'px';
-  cropImg.style.height=h+'px';
-  cropImg.style.left=crop.x+'px';
-  cropImg.style.top=crop.y+'px';
+  cropImg.style.width=w+'px';cropImg.style.height=h+'px';
+  cropImg.style.left=crop.x+'px';cropImg.style.top=crop.y+'px';
 }
-d
+document.getElementById('myAvaFile').onchange=function(){
+  if(!this.files[0])return;
+  if(daysLeft('cukhhin-ava-time',7)>0){alert(T[lang].avaWeek);this.value='';return;}
+  cropImg.onload=function(){
+    crop.base=Math.max(280/cropImg.naturalWidth,280/cropImg.naturalHeight);
+    crop.scale=1;document.getElementById('cropZoom').value=100;
+    crop.x=(280-cropImg.naturalWidth*crop.base)/2;
+    crop.y=(280-cropImg.naturalHeight*crop.base)/2;
+    drawCrop();
+    document.getElementById('cropBox').style.display='block';
+  };
+  cropImg.src=URL.createObjectURL(this.files[0]);this.value='';
+};
+document.getElementById('cropZoom').oninput=function(){
+  crop.scale=this.value/100;drawCrop();
+};
+let cropFrame=document.getElementById('cropFrame');
+cropFrame.onpointerdown=function(e){
+  crop.drag=true;crop.sx=e.clientX-crop.x;crop.sy=e.clientY-crop.y;
+};
+window.onpointermove=function(e){
+  if(!crop.drag)return;
+  crop.x=e.clientX-crop.sx;crop.y=e.clientY-crop.sy;drawCrop();
+};
+window.onpointerup=function(){crop.drag=false;};
+document.getElementById('cropCancel').onclick=function(){
+  document.getElementById('cropBox').style.display='none';
+};
+document.getElementById('cropSave').onclick=function(){
+  let c=document.createElement('canvas');c.width=300;c.height=300;
+  let k=300/280,s=crop.base*crop.scale;
+  c.getContext('2d').drawImage(cropImg,crop.x*k,crop.y*k,
+    cropImg.naturalWidth*s*k,cropImg.naturalHeight*s*k);
+  myAvatar=c.toDataURL('image/jpeg',0.8);
+  sset('cukhhin-my-avatar',myAvatar);
+  sset('cukhhin-ava-time',String(Date.now()));
+  userData[myId]=userData[myId]||{};userData[myId].avatar=myAvatar;
+  if(profiles)profiles.get(myId).put({avatar:myAvatar,country:myCountry});
+  document.getElementById('cropBox').style.display='none';
+  drawMe();applyUser(myId);
+};
+document.getElementById('saveCountry').onclick=function(){
+  let code=countrySel.value;
+  if(code==myCountry)return;
+  if(code=='CUK'){setCountry('CUK');return;}
+  if(daysLeft('cukhhin-country-time',90)>0){
+    alert(T[lang].country90);countrySel.value=myCountry;return;
+  }
+  sset('cukhhin-country-time',String(Date.now()));setCountry(code);
+};
+document.getElementById('toCukhhinia').onclick=function(){setCountry('CUK');};
+function setView(v){
+  view=v;
+  document.getElementById('settings').style.display=v=='settings'?'block':'none';
+  document.getElementById('mePanel').style.display=v=='me'?'block':'none';
+  document.getElementById('boardPanel').style.display=v=='board'?'block':'none';
+  document.getElementById('feed').style.display=v=='feed'?'block':'none';
+  if(v!='feed')document.getElementById('form').style.display='none';
+  if(v=='board')drawRec();
+  window.scrollTo(0,0);
+}
+document.getElementById('navSettings').onclick=function(){setView('settings');};
+document.getElementById('navMe').onclick=function(){setView('me');drawMe();};
+document.getElementById('navBoard').onclick=function(){setView('board');};
+document.getElementById('navPlus').onclick=function(){
+  let wasFeed=(view=='feed');setView('feed');
+  let f=document.getElementById('form');
+  f.style.display=(!wasFeed||f.style.display!='table')?'table':'none';
+  window.scrollTo(0,0);
+};
+function drawRec(){
+  let q=document.getElementById('searchInput').value.trim().toLowerCase();
+  let list=Object.keys(allPosts).map(function(id){
+    return {id:id,post:allPosts[id],points:points[id]||0};
+  });
+  if(q)list=list.filter(function(x){
+    let p=x.post;
+    return ((p.type||'')+(p.subject||'')+' '+(p.text||'')).toLowerCase().includes(q);
+  });
+  list.sort(function(a,b){return b.points-a.points;});
+  document.getElementById('searchCount').textContent=T[lang].found+': '+list.length;
+  let box=document.getElementById('recList');box.innerHTML='';
+  if(!list.length){box.textContent='0';return;}
+  list.slice(0,20).forEach(function(x){
+    let p=x.post,d=document.createElement('div');
+    d.className='rec';
+    d.textContent=(p.type||'/C/')+(p.subject||'')+' '+(p.text||'')+' | '+x.points;
+    d.onclick=function(){
+      setView('feed');
+      if(p.type=='/Ch/')openChan((p.type||'')+(p.subject||''));
+      else openChan('');
+    };
+    box.appendChild(d);
+  });
+}
+document.getElementById('searchBtn').onclick=drawRec;
+document.getElementById('searchInput').oninput=drawRec;
+function updateFormLogo(){
+  let logo=document.getElementById('formLogo');
+  let type=document.getElementById('type').value;
+  document.getElementById('privacyRow').style.display=type=='/Ch/'?'table-row':'none';
+  let subj=document.getElementById('subject').value;
+  if(type!='/Ch/'||!subj){logo.style.display='none';return;}
+  let ch=type+subj;listenChan(ch);
+  let info=chanData[ch]||{};
+  if(info.avatar){logo.src=info.avatar;logo.style.display='inline-block';}
+  else logo.style.display='none';
+  if(info.privacy)document.getElementById('privacySel').value=info.privacy;
+}
+document.getElementById('type').onchange=updateFormLogo;
+document.getElementById('subject').oninput=function(){
+  this.value=this.value.replace(/\s+/g,'');updateFormLogo();
+};
+function drawSiteBanner(){
+  let dark=document.body.classList.contains('dark');
+  document.getElementById('banner').src=dark
+    ?'https://files.catbox.moe/cagibj.jpg'
+    :'https://files.catbox.moe/hx7sq6.jpg';
+}
+drawSiteBanner();
+document.getElementById('themeBtn').onclick=function(){
+  document.body.classList.toggle('dark');drawSiteBanner();
+};
+function fileToData(file,max,cb){
+  let img=new Image();
+  img.onload=function(){
+    let c=document.createElement('canvas');
+    let s=Math.min(1,max/img.width);
+    c.width=img.width*s;c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg',0.7));
+  };
+  img.src=URL.createObjectURL(file);
+}
+function drawSubs(){
+  let s=document.getElementById('subs');
+  s.innerHTML=mySubs.length?T[lang].subs:'';
+  mySubs.forEach(function(ch){
+    let b=document.createElement('button');b.textContent=ch;
+    b.onclick=function(){openChan(ch);};s.appendChild(b);
+  });
+}
+function isOwner(ch){return (chanData[ch]||{}).owner==myId;}
+function applyChanInfo(ch){
+  let info=chanData[ch]||{};
+  if(currentChan==ch){
+    let av=document.getElementById('chanAvatar');
+    let bn=document.getElementById('chanBanner');
+    av.src=info.avatar||'';av.style.display=info.avatar?'inline-block':'none';
+    bn.src=info.banner||'';bn.style.display=info.banner?'block':'none';
+    document.getElementById('chanPrivacy').textContent=
+      info.privacy=='private'?T[lang].private:T[lang].public;
+    document.getElementById('privacyBtn').textContent=
+      info.privacy=='private'?T[lang].makePublic:T[lang].makePrivate;
+    document.getElementById('ownerInfo').textContent=
+      info.owner?(T[lang].creator+': ID:'+info.owner+(isOwner(ch)?' ('+T[lang].you+')':''))
+                :(T[lang].creator+': ?');
+    document.getElementById('ownerEdit').style.display=isOwner(ch)?'block':'none';
+  }
+  document.querySelectorAll('.thread').forEach(function(d){
+    if(d.dataset.chan!=ch)return;
+    let a=d.querySelector('.chanAva');
+    if(info.avatar){a.src=info.avatar;a.style.display='inline-block';}
+  });
+  updateFormLogo();
+}
+document.getElementById('privacyBtn').onclick=function(){
+  if(!currentChan||!isOwner(currentChan))return;
+  let info=chanData[currentChan];
+  info.privacy=info.privacy=='private'?'public':'private';
+  if(chanInfo)chanInfo.get(currentChan).put({privacy:info.privacy,owner:myId});
+  applyChanInfo(currentChan);
+};
+function applyUser(uid){
+  let u=userData[uid]||{};
+  document.querySelectorAll('.thread').forEach(function(d){
+    if(d.dataset.uid!=uid)return;
+    d.querySelector('.userAva').src=u.avatar||DEFAULT_AVA;
+    if(u.country)d.querySelector('.uflag').innerHTML=flagHtml(u.country);
+  });
+}
+let listened={},listenedUser={};
+function listenUser(uid){
+  if(!uid||listenedUser[uid]||!profiles)return;
+  listenedUser[uid]=true;
+  profiles.get(uid).on(function(p){
+    if(!p)return;
+    userData[uid]={avatar:p.avatar||'',country:p.country||'CUK'};
+    applyUser(uid);
+  });
+}
+function listenChan(ch){
+  if(listened[ch]||!subsNode)return;
+  listened[ch]=true;
+  let users={};
+  subsNode.get(ch).map().on(function(data,uid){
+    users[uid]=(data&&data.v)||0;
+    subCounts[ch]=Object.values(users).filter(function(v){return v==1;}).length;
+    if(currentChan==ch)
+      document.getElementById('subCount').textContent=T[lang].subCount+': '+subCounts[ch];
+  });
+  chanInfo.get(ch).on(function(info){
+    if(!info)return;
+    chanData[ch]=chanData[ch]||{};
+    if(info.avatar)chanData[ch].avatar=info.avatar;
+    if(info.banner)chanData[ch].banner=info.banner;
+    if(info.owner)chanData[ch].owner=info.owner;
+    if(info.privacy)chanData[ch].privacy=info.privacy;
+    applyChanInfo(ch);
+  });
+}
+function claimOwner(ch,uid,privacy){
+  chanData[ch]=chanData[ch]||{};
+  if(chanData[ch].owner)return;
+  chanData[ch].owner=uid;
+  if(privacy)chanData[ch].privacy=privacy;
+  if(chanInfo)chanInfo.get(ch).put({owner:uid,privacy:chanData[ch].privacy||'public'});
+  applyChanInfo(ch);
+}
+function openChan(ch){
+  currentChan=ch;
+  document.getElementById('chanHead').style.display=ch?'block':'none';
+  document.getElementById('chanName').textContent=ch;
+  document.getElementById('subCount').textContent=T[lang].subCount+': '+(subCounts[ch]||0);
+  document.getElementById('subBtn').textContent=
+    mySubs.includes(ch)?T[lang].unsubscribe:T[lang].subscribe;
+  document.querySelectorAll('.thread').forEach(function(d){
+    d.style.display=(!ch||d.dataset.chan==ch)?'block':'none';
+  });
+  if(ch){listenChan(ch);applyChanInfo(ch);}
+}
+document.getElementById('backBtn').onclick=function(){openChan('');};
+function subscribeChan(ch,on){
+  if(on&&!mySubs.includes(ch))mySubs.push(ch);
+  if(!on)mySubs=mySubs.filter(function(c){return c!=ch;});
+  sset('cukhhin-subs',JSON.stringify(mySubs));
+  if(subsNode)subsNode.get(ch).get(myId).put({v:on?1:0});
+  drawSubs();
+}
+document.getElementById('subBtn').onclick=function(){
+  subscribeChan(currentChan,!mySubs.includes(currentChan));
+  openChan(currentChan);
+};
+document.getElementById('avaFile').onchange=function(){
+  if(!this.files[0]||!currentChan||!isOwner(currentChan))return;
+  fileToData(this.files[0],300,function(data){
+    chanData[currentChan].avatar=data;applyChanInfo(currentChan);
+    if(chanInfo)chanInfo.get(currentChan).put({avatar:data,owner:myId});
+  });
+};
+document.getElementById('banFile').onchange=function(){
+  if(!this.files[0]||!currentChan||!isOwner(currentChan))return;
+  fileToData(this.files[0],900,function(data){
+    chanData[currentChan].banner=data;applyChanInfo(currentChan);
+    if(chanInfo)chanInfo.get(currentChan).put({banner:data,owner:myId});
+  });
+};
+document.getElementById('file').onchange=function(){
+  if(!this.files[0])return;
+  fileToData(this.files[0],800,function(data){
+    imgData=data;
+    let p=document.getElementById('preview');
+    p.src=imgData;p.style.display='block';
+  });
+};
+function removePost(id){
+  delete allPosts[id];
+  document.querySelectorAll('.thread').forEach(function(d){
+    if(d.dataset.id==id)d.remove();
+  });
+  if(view=='board')drawRec();
+}
+function renderPost(post,id){
+  if(!post||post.deleted||shown[id])return;
+  if(!post.text&&!post.img&&!post.subject)return;
+  shown[id]=true;allPosts[id]=post;
+  document.getElementById('empty').style.display='none';
+  let chan=(post.type||'/C/')+(post.subject||'');
+  if(post.type=='/Ch/'&&post.uid)claimOwner(chan,post.uid,post.privacy);
+  let t=post.text||'';
+  if(t.startsWith('>'))t='<span class="green">'+t+'</span>';
+  let pic=post.img?'<img class="postimg" src="'+post.img+'">':'';
+  let del=(post.uid==myId)
+    ?'<button class="delBtn" title="delete">'+TRASH+'</button>':'';
+  let div=document.createElement('div');
+  div.className='thread';div.dataset.chan=chan;
+  div.dataset.uid=post.uid||'';div.dataset.id=id;
+  if(currentChan&&currentChan!=chan)div.style.display='none';
+  div.innerHTML='<img class="chanAva"> <span class="board chan"></span> <img class="userAva" src="'+DEFAULT_AVA+'"> <span class="name">Anonim</span> <span class="uflag">'+
+    flagHtml(post.country||'CUK')+'</span> ID:'+(post.uid||'??????')+
+    ' No. '+post.num+' '+del+' <button class="reportBtn">Report</button><br>'+pic+t+
+    '<br><span class="vote">'+
+    '<button class="vbtn" data-n="1"><img src="https://files.catbox.moe/fajyl9.png"></button>'+
+    '<b>0</b>'+
+    '<button class="vbtn" data-n="-1"><img src="https://files.catbox.moe/if2piq.jpg"></button>'+
+    '</span><div class="foots"></div>'+
+    '<div class="crow"><input placeholder="'+T[lang].foot+'"><button>'+T[lang].reply+'</button></div>';
+  div.querySelector('.chan').textContent=chan;
+  div.querySelector('.chan').onclick=function(){
+    if(post.type=='/Ch/')openChan(chan);
+  };
+  div.querySelector('.reportBtn').onclick=function(){
+    reportPost=post;reportId=id;
+    document.getElementById('reportWhat').textContent=
+      T[lang].complaintOn+': '+chan+' No. '+post.num+' '+(post.text||'');
+    document.getElementById('reportReason').value='';
+    document.getElementById('reportBox').style.display='block';
+  };
+  let delBtn=div.querySelector('.delBtn');
+  if(delBtn)delBtn.onclick=function(){
+    if(!confirm(T[lang].delConfirm))return;
+    removePost(id);
+    if(board)board.get(id).put({deleted:1,text:'',img:'',subject:'',uid:myId});
+  };
+  let box=document.getElementById('posts');
+  box.insertBefore(div,box.firstChild);
+  if(post.type=='/Ch/'){listenChan(chan);applyChanInfo(chan);}
+  listenUser(post.uid);applyUser(post.uid);
+  div.querySelectorAll('.vbtn').forEach(function(btn){
+    btn.onclick=function(){vote(id,Number(btn.dataset.n),div);};
+  });
+  if(votes)votes.get(id).on(function(data){
+    points[id]=(data&&data.v)||0;
+    div.querySelector('.vote b').textContent=points[id];
+    if(view=='board')drawRec();
+  });
+  let seenC={},n=0;
+  function showComment(c,cid){
+    if(!c||!c.text||seenC[cid])return;
+    seenC[cid]=true;n++;
+    let f=document.createElement('div');
+    f.className='foot';
+    f.textContent='['+n+'] '+c.text+' — ID:'+(c.uid||'??????');
+    div.querySelector('.foots').appendChild(f);
+  }
+  if(comments)comments.get(id).map().on(showComment);
+  let inp=div.querySelector('.crow input');
+  div.querySelector('.crow button').onclick=function(){
+    if(!inp.value.trim())return;
+    let c={text:inp.value.trim(),uid:myId};
+    let cid='c'+Date.now()+Math.random().toString(36).slice(2,6);
+    showComment(c,cid);
+    if(comments)comments.get(id).get(cid).put(c);
+    inp.value='';
+  };
+  if(view=='board')drawRec();
+}
+function vote(id,n,div){
+  let old=Number(sget('vote2-'+id)||0);
+  let next=(old==n)?0:n;
+  sset('vote2-'+id,String(next));
+  points[id]=(points[id]||0)-old+next;
+  div.querySelector('.vote b').textContent=points[id];
+  if(votes)votes.get(id).put({v:points[id]});
+}
+document.getElementById('send').onclick=function(){
+  let subject=document.getElementById('subject').value;
+  if(/\s/.test(subject)){alert(T[lang].noSpace);return;}
+  let post={
+    type:document.getElementById('type').value,subject:subject,
+    text:document.getElementById('text').value,img:imgData,
+    uid:myId,country:myCountry,
+    privacy:document.getElementById('privacySel').value,
+    num:Math.floor(Math.random()*90000000)+10000000
+  };
+  if(!post.subject&&!post.text&&!post.img){alert(T[lang].writeTopic);return;}
+  if(post.type=='/Ch/'){
+    if(!post.subject){alert(T[lang].writeTopic);return;}
+    let ch=post.type+post.subject;listenChan(ch);
+    let info=chanData[ch]||{};
+    if(info.owner&&info.owner!=myId){
+      if(info.privacy=='private'){alert(T[lang].privateNo);return;}
+      if(!mySubs.includes(ch)){alert(T[lang].needSub);return;}
+    }
+    if(!info.owner){claimOwner(ch,myId,post.privacy);subscribeChan(ch,true);}
+  }
+  let id='p'+Date.now()+Math.random().toString(36).slice(2,6);
+  renderPost(post,id);
+  if(board)board.get(id).put(post);
+  document.getElementById('text').value='';
+  document.getElementById('subject').value='';
+  document.getElementById('file').value='';
+  document.getElementById('preview').style.display='none';
+  imgData='';document.getElementById('form').style.display='none';
+  updateFormLogo();
+};
+function initGun(){
+  try{
+    let gun=Gun(['https://peer.wallie.io/gun','https://gun.defucc.me/gun']);
+    board=gun.get('cukhhin-posts-2026');
+    votes=gun.get('cukhhin-votes2-2026');
+    comments=gun.get('cukhhin-comments-2026');
+    subsNode=gun.get('cukhhin-subs-2026');
+    chanInfo=gun.get('cukhhin-chaninfo-2026');
+    profiles=gun.get('cukhhin-profiles-2026');
+    profiles.get(myId).put({avatar:myAvatar,country:myCountry});
+    board.map().on(function(post,id){
+      if(post&&post.deleted){removePost(id);return;}
+      renderPost(post,id);
+    });
+  }catch(e){}
+}
+applyLang();setView('feed');
+let gunScript=document.createElement('script');
+gunScript.src='https://cdn.jsdelivr.net/npm/gun/gun.js';
+gunScript.onload=initGun;
+gunScript.onerror=function(){
+  let s2=document.createElement('script');
+  s2.src='https://unpkg.com/gun/gun.js';
+  s2.onload=initGun;document.body.appendChild(s2);
+};
+document.body.appendChild(gunScript);
+</script>
+</body>
+</html>
