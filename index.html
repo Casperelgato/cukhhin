@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cukhhin</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <style>
 body{background:#f7f3ec;font-family:arial,sans-serif;font-size:13px;margin:8px;padding-bottom:70px}
 body.dark{background:#0a0a0c;color:#eee}
@@ -55,9 +56,53 @@ body.dark .thread{background:#1c1d21;color:#eee}
 #privacyRow{display:none}
 #reportBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:97;padding:30px}
 #reportInner{background:#fff;color:#000;border-radius:8px;padding:15px;max-width:400px;margin:15vh auto}
+#notifPanel,#meetingPanel{display:none;background:#eeaa88;color:#000;padding:8px;border-radius:8px;margin:8px 0}
+#navNotif{font-size:11px!important;line-height:1.1;position:relative}
+#navNotif img{width:26px;height:26px;object-fit:contain;mix-blend-mode:multiply;display:block;margin:0 auto}
+.notifItem,.friendItem{background:#fff;color:#000;border-radius:8px;padding:8px;margin:8px 0}
+#chatBox{background:#fff;color:#000;border-radius:8px;padding:8px;margin:8px 0;min-height:150px;max-height:350px;overflow:auto}
+.chatMsg{margin:5px 0;word-wrap:break-word}
+.chatMe{text-align:right}
+.foot{opacity:1}
+.delComBtn{border:0;background:none;cursor:pointer;vertical-align:middle;padding:1px}
+.delComBtn img{width:22px;height:22px;object-fit:contain;mix-blend-mode:screen;vertical-align:middle}
+.delComBtn img{mix-blend-mode:multiply;filter:invert(1) hue-rotate(180deg)}
+body.dark .delComBtn img{mix-blend-mode:screen;filter:none}
+#createMeetingBtn{width:100%;font-size:17px;padding:10px;cursor:pointer}
+#chatsBtn{width:100%;font-size:17px;padding:10px;cursor:pointer;margin-top:10px}
+#friendSearchResult{display:none;background:#fff;color:#000;border-radius:8px;padding:8px;margin:8px 0}
+#searchAva{width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle;background:#fff}
+.chatUserAva{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;background:#fff}
+#pipetteBtn{font-size:16px;padding:8px 14px;cursor:pointer;margin:6px}
+#pipetteBtn.active{background:#7CFC00}
+#cropFrame.picking{cursor:crosshair}
+#cropFrame.picking #cropImg{cursor:crosshair}
+#pipetteHint{font-size:13px;margin:4px}
+input[type=file]{display:none}
+.fileBtn{cursor:pointer;padding:4px 10px}
+.fileName{font-size:12px}
+#notifBadge{display:none;position:absolute;top:2px;right:8px;background:#f00;color:#fff;border-radius:50%;min-width:20px;height:20px;line-height:20px;font-size:12px;font-weight:bold}
+.comNum{cursor:pointer;color:#af0a0f;font-weight:bold}
+.thread.pinned{border:3px solid #eeaa88}
+.pinLabel{display:none;font-weight:bold;color:#af0a0f}
+.pinBtn{display:none;cursor:pointer}
+.stickerImg{max-width:150px;max-height:150px;display:block}
+.chatMe .stickerImg{margin-left:auto}
+#tenorPanel{display:none;background:#fff;color:#000;border-radius:8px;padding:8px;margin:8px 0}
+#tenorResults{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#tenorResults img{width:90px;height:90px;object-fit:cover;cursor:pointer;border-radius:8px}
+#captchaGate{position:fixed;inset:0;background:#f7f3ec;color:#000;z-index:100;text-align:center;padding:30px 15px}
+#captchaGate img{max-width:340px;width:100%}
+.g-recaptcha{display:inline-block;margin-top:15px}
 </style>
 </head>
 <body>
+<div id="captchaGate">
+<img src="https://files.catbox.moe/hx7sq6.jpg">
+<h2 id="captchaTitle">Cukhhin</h2>
+<div id="captchaText">Докажи, что ты не робот</div>
+<div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-callback="captchaDone"></div>
+</div>
 <div id="vpnError">
 <h1>/VPNusererroror/</h1>
 <button id="vpnWhy">¿узнать причину?</button>
@@ -74,6 +119,8 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <h3 data-t="crop">Обрезать фотографию</h3>
 <div id="cropFrame"><img id="cropImg"></div>
 <input type="range" id="cropZoom" min="50" max="300" value="100"><br>
+<button id="pipetteBtn">🧪 Пипетка: убрать фон</button>
+<div id="pipetteHint">Нажми пипетку, потом ткни в фон на картинке, например в зелёный</div>
 <button id="cropSave" data-t="cropSave">Обрезать и сохранить</button>
 <button id="cropCancel" data-t="cancel">Отмена</button>
 </div>
@@ -104,8 +151,10 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <b data-t="me">Я</b><br>
 <img id="myAvatar" src="https://files.catbox.moe/o51xuc.png"><br>
 <span id="meId"></span> <span id="meFlag"></span><br><br>
-<label><span data-t="myAvatar">Моя аватарка</span>
-<input type="file" id="myAvaFile" accept="image/*"></label>
+<span data-t="myAvatar">Моя аватарка</span><br>
+<button type="button" class="fileBtn" data-target="myAvaFile">Выберите файл</button>
+<input type="file" id="myAvaFile" accept="image/*">
+<span class="fileName" data-for="myAvaFile">Файл не выбран</span>
 <div id="avaInfo"></div><br>
 <label><span data-t="country">Страна</span>
 <select id="countrySel"></select></label>
@@ -120,6 +169,43 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <div id="searchCount"></div>
 <h3 data-t="recommend">Рекомендации</h3>
 <div id="recList"></div>
+</div>
+<div id="notifPanel">
+<b id="notifTitle">Уведомления</b>
+<div id="notifList">Пока пусто</div>
+<button id="chatsBtn">Чаты</button>
+</div>
+<div id="meetingPanel">
+<b id="meetingTitle">Meeting</b><br><br>
+<input id="friendIdInput" placeholder="ID друга, например 5qjubi">
+<div id="friendSearchResult">
+<img id="searchAva" src="https://files.catbox.moe/o51xuc.png">
+<b id="searchIdText"></b>
+</div>
+<button id="addFriendBtn">Добавить в друзья</button>
+<h3 id="myChatsTitle">Мои чаты</h3>
+<div id="friendList">Пока нет чатов</div>
+<div id="chatArea" style="display:none">
+<h3 id="chatTitle"></h3>
+<button id="blockBtn">Заблокировать</button>
+<div id="chatBox"></div>
+<div class="crow">
+<input id="chatInput" placeholder="Сообщение...">
+<button id="chatSendBtn">Отправить</button>
+</div>
+<div class="crow">
+<button id="myStickerBtn">Мой стикер</button>
+<button id="tenorBtn">Tenor</button>
+<input type="file" id="stickerFile" accept="image/*">
+</div>
+<div id="tenorPanel">
+<div class="crow">
+<input id="tenorInput" placeholder="cat, funny, anime...">
+<button id="tenorSearchBtn">Поиск</button>
+</div>
+<div id="tenorResults"></div>
+</div>
+</div>
 </div>
 <div id="feed">
 <div id="subs"></div>
@@ -136,10 +222,14 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <div id="ownerInfo"></div>
 <div id="ownerEdit">
 <button id="privacyBtn"></button><br>
-<label><span data-t="chanLogo">Логотип канала</span>
-<input type="file" id="avaFile" accept="image/*"></label><br>
-<label><span data-t="chanBanner">Баннер канала</span>
-<input type="file" id="banFile" accept="image/*"></label>
+<span data-t="chanLogo">Логотип канала</span><br>
+<button type="button" class="fileBtn" data-target="avaFile">Выберите файл</button>
+<input type="file" id="avaFile" accept="image/*">
+<span class="fileName" data-for="avaFile">Файл не выбран</span><br>
+<span data-t="chanBanner">Баннер канала</span><br>
+<button type="button" class="fileBtn" data-target="banFile">Выберите файл</button>
+<input type="file" id="banFile" accept="image/*">
+<span class="fileName" data-for="banFile">Файл не выбран</span>
 </div>
 </div>
 <hr>
@@ -156,10 +246,13 @@ body.dark .thread{background:#1c1d21;color:#eee}
 </select></td></tr>
 <tr><td data-t="subject">Тема</td><td><input id="subject" placeholder="cats"></td></tr>
 <tr><td data-t="picture">Картинка</td><td>
+<button type="button" class="fileBtn" data-target="file">Выберите файл</button>
 <input type="file" id="file" accept="image/*">
+<span class="fileName" data-for="file">Файл не выбран</span>
 <img id="preview"></td></tr>
 <tr><td data-t="comment">Комментарий</td><td><textarea id="text" rows="4"></textarea></td></tr>
 <tr><td></td><td><button id="send" data-t="create">Создать патчу</button></td></tr>
+<tr><td colspan="2"><button id="createMeetingBtn">Создать митинг</button></td></tr>
 </table>
 <div id="empty" data-t="empty">Пока пусто. Никто не сделал патчу. 0</div>
 <div id="posts"></div>
@@ -168,9 +261,13 @@ body.dark .thread{background:#1c1d21;color:#eee}
 <button id="navSettings" data-t="settings">Настройки</button>
 <button id="navPlus">+</button>
 <button id="navBoard" data-t="board">Борд</button>
+<button id="navNotif"><img src="https://files.catbox.moe/7t2979.jpg"><span id="navNotifText">уведомление</span><span id="notifBadge">0</span></button>
 <button id="navMe" data-t="me">Я</button>
 </div>
 <script>
+function captchaDone(){
+  document.getElementById('captchaGate').style.display='none';
+}
 let mem={};
 function sget(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
 function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
@@ -205,6 +302,32 @@ document.getElementById('vpnCheckAgain').onclick=function(){
 checkVpn();
 let imgData='',shown={},points={},board=null,votes=null,comments=null;
 let subsNode=null,chanInfo=null,profiles=null,currentChan='',chanData={},userData={};
+let friendsNode=null,notifNode=null,meetingNode=null;
+let myFriends={},notifs={},currentChat='',currentFriend='',chatMsgs={},chatListened={};
+let myChats=JSON.parse(sget('cukhhin-chats')||'[]');
+let blockedUsers=JSON.parse(sget('cukhhin-blocked')||'[]');
+let lastSeenNotif=Number(sget('cukhhin-notif-seen')||0);
+function isBlocked(id){return blockedUsers.includes(id);}
+function rememberChat(id){
+  if(!id||id==myId)return;
+  if(!myChats.includes(id)){
+    myChats.push(id);
+    sset('cukhhin-chats',JSON.stringify(myChats));
+  }
+}
+function drawBadge(){
+  let n=Object.values(notifs).filter(function(x){
+    return x&&(x.time||0)>lastSeenNotif&&!isBlocked(x.from);
+  }).length;
+  let b=document.getElementById('notifBadge');
+  b.textContent=n>99?'99':n;
+  b.style.display=n?'block':'none';
+}
+function sendNotifTo(uid,type){
+  if(!uid||uid==myId||!notifNode)return;
+  let nid=type+myId+Date.now();
+  notifNode.get(uid).get(nid).put({type:type,from:myId,status:'info',time:Date.now()});
+}
 let mySubs=JSON.parse(sget('cukhhin-subs')||'[]');
 let myAvatar=sget('cukhhin-my-avatar')||'';
 let myCountry=sget('cukhhin-country')||'CUK';
@@ -218,108 +341,22 @@ function flagHtml(code){
   let f=String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));
   return '<span class="flag" title="'+code+'">'+f+'</span>';
 }
-let T={
-ru:{settings:'Настройки',board:'Борд',me:'Я',theme:'Тема: светлая/тёмная',language:'Язык',myAvatar:'Моя аватарка',country:'Страна',save:'Сохранить',becomeCuk:'Стать Cukhhinia 🇺🇳',all:'Все патчи',subscribe:'Подписаться',unsubscribe:'Отписаться',chanLogo:'Логотип канала',chanBanner:'Баннер канала',type:'Тип',subject:'Тема',picture:'Картинка',comment:'Комментарий',create:'Создать патчу',empty:'Пока пусто. Никто не сделал патчу. 0',reply:'Ответить',foot:'сноска...',subs:'Подписки: ',creator:'Создатель',you:'ты',subCount:'Сабов',canChange:'Можно менять',nextIn:'Следующая смена через',days:'дн.',countryWait:'Обычную страну через',cukAlways:'в Cukhhinia можно всегда',writeTopic:'Напиши тему или комментарий',avaWeek:'Аватарку можно менять раз в неделю',country90:'Страну можно менять раз в 90 дней, но в Cukhhinia можно всегда',vpnWhy:'¿узнать причину?',vpnText:'пожалуйста пользователь выключите Vpn<br>при не выполнение этих действий ваш Ip будет забанен вернуть его можно только через 7 дней',vpnAgain:'Я выключил VPN, проверить',search:'Поиск',recommend:'Рекомендации',found:'Найдено',crop:'Обрезать фотографию',cropSave:'Обрезать и сохранить',cancel:'Отмена',delConfirm:'Удалить свою патчу?',channelKind:'Канал',public:'Публичный',private:'Приватный',makePublic:'Сделать публичным',makePrivate:'Сделать приватным',needSub:'Сначала подпишись на этот канал',privateNo:'Это приватный канал, патчить может только создатель',noSpace:'В теме нельзя ставить пробел',whatHappened:'Что случилось?',sendReport:'Отправить жалобу',complaintOn:'Жалоба на'},
-en:{settings:'Settings',board:'Board',me:'Me',theme:'Theme: light/dark',language:'Language',myAvatar:'My avatar',country:'Country',save:'Save',becomeCuk:'Become Cukhhinia 🇺🇳',all:'All patches',subscribe:'Subscribe',unsubscribe:'Unsubscribe',chanLogo:'Channel logo',chanBanner:'Channel banner',type:'Type',subject:'Subject',picture:'Picture',comment:'Comment',create:'Create patch',empty:'Empty. Nobody made a patch. 0',reply:'Reply',foot:'footnote...',subs:'Subscriptions: ',creator:'Creator',you:'you',subCount:'Subs',canChange:'You can change it',nextIn:'Next change in',days:'days',countryWait:'Normal country in',cukAlways:'Cukhhinia is always allowed',writeTopic:'Write a subject or comment',avaWeek:'Avatar can be changed once a week',country90:'Country can be changed once in 90 days, but Cukhhinia is always allowed',vpnWhy:'¿find out why?',vpnText:'please user turn off your VPN<br>if you do not do this your IP will be banned and can only be returned after 7 days',vpnAgain:'I turned off VPN, check',search:'Search',recommend:'Recommendations',found:'Found',crop:'Crop photo',cropSave:'Crop and save',cancel:'Cancel',delConfirm:'Delete your patch?',channelKind:'Channel',public:'Public',private:'Private',makePublic:'Make public',makePrivate:'Make private',needSub:'Subscribe to this channel first',privateNo:'This is a private channel, only the creator can patch',noSpace:'No spaces in the subject',whatHappened:'What happened?',sendReport:'Send report',complaintOn:'Complaint about'},
-ja:{settings:'設定',board:'ボード',me:'私',theme:'テーマ: 明/暗',language:'言語',myAvatar:'私のアバター',country:'国',save:'保存',becomeCuk:'Cukhhiniaになる 🇺🇳',all:'全パッチ',subscribe:'登録',unsubscribe:'登録解除',chanLogo:'チャンネルロゴ',chanBanner:'チャンネルバナー',type:'種類',subject:'テーマ',picture:'画像',comment:'コメント',create:'パッチを作る',empty:'空です。誰もパッチを作っていません。0',reply:'返信',foot:'注釈...',subs:'登録中: ',creator:'作成者',you:'あなた',subCount:'登録者',canChange:'変更できます',nextIn:'次の変更まで',days:'日',countryWait:'通常の国まで',cukAlways:'CukhhiniaはいつでもOK',writeTopic:'テーマかコメントを書いて',avaWeek:'アバターは週に1回だけ変更できます',country90:'国は90日に1回だけ変更できます。CukhhiniaはいつでもOK',vpnWhy:'¿理由を知る?',vpnText:'VPNを切ってください<br>切らないとIPが禁止され、7日後にだけ戻ります',vpnAgain:'VPNを切った、確認',search:'検索',recommend:'おすすめ',found:'見つかった',crop:'写真を切り取る',cropSave:'切り取って保存',cancel:'キャンセル',delConfirm:'自分のパッチを消す？',channelKind:'チャンネル',public:'公開',private:'非公開',makePublic:'公開にする',makePrivate:'非公開にする',needSub:'まずこのチャンネルを登録して',privateNo:'非公開チャンネルです。作成者だけパッチできます',noSpace:'テーマにスペースはダメ',whatHappened:'何があった？',sendReport:'報告を送る',complaintOn:'報告対象'},
-es:{settings:'Ajustes',board:'Tablero',me:'Yo',theme:'Tema: claro/oscuro',language:'Idioma',myAvatar:'Mi avatar',country:'País',save:'Guardar',becomeCuk:'Ser Cukhhinia 🇺🇳',all:'Todos los parches',subscribe:'Suscribirse',unsubscribe:'Cancelar suscripción',chanLogo:'Logo del canal',chanBanner:'Banner del canal',type:'Tipo',subject:'Tema',picture:'Imagen',comment:'Comentario',create:'Crear parche',empty:'Vacío. Nadie hizo un parche. 0',reply:'Responder',foot:'nota...',subs:'Suscripciones: ',creator:'Creador',you:'tú',subCount:'Subs',canChange:'Puedes cambiarlo',nextIn:'Próximo cambio en',days:'días',countryWait:'País normal en',cukAlways:'Cukhhinia siempre se puede',writeTopic:'Escribe un tema o comentario',avaWeek:'El avatar se puede cambiar una vez por semana',country90:'El país se puede cambiar una vez en 90 días, pero Cukhhinia siempre se puede',vpnWhy:'¿saber la razón?',vpnText:'por favor usuario apague su VPN<br>si no lo hace su IP será bloqueada y solo volverá después de 7 días',vpnAgain:'Apagué la VPN, comprobar',search:'Buscar',recommend:'Recomendaciones',found:'Encontrado',crop:'Recortar foto',cropSave:'Recortar y guardar',cancel:'Cancelar',delConfirm:'¿Borrar tu parche?',channelKind:'Canal',public:'Público',private:'Privado',makePublic:'Hacer público',makePrivate:'Hacer privado',needSub:'Suscríbete primero a este canal',privateNo:'Es un canal privado, solo el creador puede publicar',noSpace:'Sin espacios en el tema',whatHappened:'¿Qué pasó?',sendReport:'Enviar reporte',complaintOn:'Queja sobre'}
-};
-let lang=sget('cukhhin-lang')||'ru';
-function applyLang(){
-  document.querySelectorAll('[data-t]').forEach(function(el){
-    let k=el.dataset.t;
-    if(T[lang][k])el.textContent=T[lang][k];
-  });
-  document.getElementById('langSel').value=lang;
-  document.getElementById('searchInput').placeholder=T[lang].search;
-  document.getElementById('vpnWhy').textContent=T[lang].vpnWhy;
-  document.getElementById('vpnText').innerHTML=T[lang].vpnText;
-  document.getElementById('vpnCheckAgain').textContent=T[lang].vpnAgain;
-  document.getElementById('subCount').textContent=
-    T[lang].subCount+': '+(subCounts[currentChan]||0);
-  if(currentChan){
-    document.getElementById('subBtn').textContent=
-      mySubs.includes(currentChan)?T[lang].unsubscribe:T[lang].subscribe;
-    applyChanInfo(currentChan);
-  }
-  drawSubs();drawMe();drawRec();
-}
-document.getElementById('langSel').onchange=function(){
-  lang=this.value;sset('cukhhin-lang',lang);applyLang();
-};
-document.getElementById('reportCancel').onclick=function(){
-  document.getElementById('reportBox').style.display='none';
-};
-document.getElementById('reportSend').onclick=function(){
-  let reason=document.getElementById('reportReason').value;
-  let p=reportPost||{};
-  let subject='Report Cukhhin No. '+(p.num||'');
-  let body=T[lang].whatHappened+'\n'+reason+
-    '\n\n'+T[lang].complaintOn+': '+(p.type||'')+(p.subject||'')+
-    '\nNo. '+(p.num||'')+'\nID: '+(p.uid||'')+
-    '\nPost ID: '+reportId+'\nText: '+(p.text||'')+
-    '\nReporter ID: '+myId;
-  location.href='mailto:cukhhinreportbot@gmail.com?subject='+
-    encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  document.getElementById('reportBox').style.display='none';
-};
-let codes='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SZ SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW PS TW XK'.split(' ');
-let countrySel=document.getElementById('countrySel');
-let cukOpt=document.createElement('option');
-cukOpt.value='CUK';cukOpt.textContent='Cukhhinia 🇺🇳';
-countrySel.appendChild(cukOpt);
-try{
-  let dn=new Intl.DisplayNames([lang],{type:'region'});
-  codes.forEach(function(c){
-    let o=document.createElement('option');
-    o.value=c;o.textContent=dn.of(c)+' ('+c+')';
-    countrySel.appendChild(o);
-  });
-}catch(e){
-  codes.forEach(function(c){
-    let o=document.createElement('option');
-    o.value=c;o.textContent=c;countrySel.appendChild(o);
-  });
-}
-countrySel.value=myCountry;
-function daysLeft(key,days){
-  let last=Number(sget(key)||0);
-  if(!last)return 0;
-  let left=last+days*86400000-Date.now();
-  return left>0?Math.ceil(left/86400000):0;
-}
-function drawMe(){
-  document.getElementById('myAvatar').src=myAvatar||DEFAULT_AVA;
-  document.getElementById('meFlag').innerHTML=
-    flagHtml(myCountry)+' '+(myCountry=='CUK'?'Cukhhinia':myCountry);
-  let a=daysLeft('cukhhin-ava-time',7);
-  document.getElementById('avaInfo').textContent=
-    a?(T[lang].nextIn+' '+a+' '+T[lang].days):T[lang].canChange;
-  let c=daysLeft('cukhhin-country-time',90);
-  document.getElementById('countryInfo').textContent=
-    c?(T[lang].countryWait+' '+c+' '+T[lang].days+', '+T[lang].cukAlways)
-     :(T[lang].canChange+', '+T[lang].cukAlways);
-}
-function setCountry(code){
-  myCountry=code;countrySel.value=code;
-  sset('cukhhin-country',code);
-  userData[myId]=userData[myId]||{};
-  userData[myId].country=code;
-  if(profiles)profiles.get(myId).put({avatar:myAvatar,country:code});
-  drawMe();applyUser(myId);
-}
 let crop={x:0,y:0,scale:1,base:1,drag:false,sx:0,sy:0};
 let cropImg=document.getElementById('cropImg');
+let cropMode='avatar',picking=false,bgRemoved=false,skipCropReset=false;
 function drawCrop(){
   let w=cropImg.naturalWidth*crop.base*crop.scale;
   let h=cropImg.naturalHeight*crop.base*crop.scale;
   cropImg.style.width=w+'px';cropImg.style.height=h+'px';
   cropImg.style.left=crop.x+'px';cropImg.style.top=crop.y+'px';
 }
-document.getElementById('myAvaFile').onchange=function(){
-  if(!this.files[0])return;
-  if(daysLeft('cukhhin-ava-time',7)>0){alert(T[lang].avaWeek);this.value='';return;}
+function openCrop(file,mode){
+  cropMode=mode;bgRemoved=false;picking=false;
+  document.getElementById('pipetteBtn').classList.remove('active');
+  document.getElementById('cropFrame').classList.remove('picking');
+  document.getElementById('pipetteHint').textContent=T[lang].pipetteHint;
   cropImg.onload=function(){
+    if(skipCropReset){skipCropReset=false;drawCrop();return;}
     crop.base=Math.max(280/cropImg.naturalWidth,280/cropImg.naturalHeight);
     crop.scale=1;document.getElementById('cropZoom').value=100;
     crop.x=(280-cropImg.naturalWidth*crop.base)/2;
@@ -327,13 +364,59 @@ document.getElementById('myAvaFile').onchange=function(){
     drawCrop();
     document.getElementById('cropBox').style.display='block';
   };
-  cropImg.src=URL.createObjectURL(this.files[0]);this.value='';
+  cropImg.src=URL.createObjectURL(file);
+}
+document.getElementById('myAvaFile').onchange=function(){
+  if(!this.files[0])return;
+  if(daysLeft('cukhhin-ava-time',7)>0){alert(T[lang].avaWeek);this.value='';return;}
+  openCrop(this.files[0],'avatar');
+  this.value='';
 };
+document.getElementById('pipetteBtn').onclick=function(){
+  picking=!picking;
+  this.classList.toggle('active',picking);
+  document.getElementById('cropFrame').classList.toggle('picking',picking);
+  document.getElementById('pipetteHint').textContent=picking
+    ?T[lang].pipetteOn:T[lang].pipetteHint;
+};
+function removeBgAt(clientX,clientY){
+  let rect=document.getElementById('cropFrame').getBoundingClientRect();
+  let fx=clientX-rect.left,fy=clientY-rect.top;
+  let s=crop.base*crop.scale;
+  let ox=Math.floor((fx-crop.x)/s),oy=Math.floor((fy-crop.y)/s);
+  if(ox<0||oy<0||ox>=cropImg.naturalWidth||oy>=cropImg.naturalHeight)return;
+  let c=document.createElement('canvas');
+  let k=Math.min(1,1000/cropImg.naturalWidth);
+  c.width=Math.round(cropImg.naturalWidth*k);
+  c.height=Math.round(cropImg.naturalHeight*k);
+  let ctx=c.getContext('2d');
+  ctx.drawImage(cropImg,0,0,c.width,c.height);
+  let px=Math.min(c.width-1,Math.floor(ox*k));
+  let py=Math.min(c.height-1,Math.floor(oy*k));
+  let img=ctx.getImageData(0,0,c.width,c.height);
+  let d=img.data,i=(py*c.width+px)*4;
+  let r=d[i],g=d[i+1],b=d[i+2];
+  for(let p=0;p<d.length;p+=4){
+    let dr=d[p]-r,dg=d[p+1]-g,db=d[p+2]-b;
+    let dist=Math.sqrt(dr*dr+dg*dg+db*db);
+    if(dist<70)d[p+3]=0;
+    else if(dist<110)d[p+3]=Math.round(d[p+3]*(dist-70)/40);
+  }
+  ctx.putImageData(img,0,0);
+  bgRemoved=true;picking=false;
+  document.getElementById('pipetteBtn').classList.remove('active');
+  document.getElementById('cropFrame').classList.remove('picking');
+  document.getElementById('pipetteHint').textContent=T[lang].bgRemoved;
+  crop.base=crop.base/k;
+  skipCropReset=true;
+  cropImg.src=c.toDataURL('image/png');
+}
 document.getElementById('cropZoom').oninput=function(){
   crop.scale=this.value/100;drawCrop();
 };
 let cropFrame=document.getElementById('cropFrame');
 cropFrame.onpointerdown=function(e){
+  if(picking){removeBgAt(e.clientX,e.clientY);return;}
   crop.drag=true;crop.sx=e.clientX-crop.x;crop.sy=e.clientY-crop.y;
 };
 window.onpointermove=function(e){
@@ -349,22 +432,25 @@ document.getElementById('cropSave').onclick=function(){
   let k=300/280,s=crop.base*crop.scale;
   c.getContext('2d').drawImage(cropImg,crop.x*k,crop.y*k,
     cropImg.naturalWidth*s*k,cropImg.naturalHeight*s*k);
-  myAvatar=c.toDataURL('image/jpeg',0.8);
+  let data=bgRemoved?c.toDataURL('image/png'):c.toDataURL('image/jpeg',0.8);
+  document.getElementById('cropBox').style.display='none';
+  if(cropMode=='post'){
+    imgData=data;
+    let p=document.getElementById('preview');
+    p.src=imgData;p.style.display='block';
+    return;
+  }
+  myAvatar=data;
   sset('cukhhin-my-avatar',myAvatar);
   sset('cukhhin-ava-time',String(Date.now()));
   userData[myId]=userData[myId]||{};userData[myId].avatar=myAvatar;
   if(profiles)profiles.get(myId).put({avatar:myAvatar,country:myCountry});
-  document.getElementById('cropBox').style.display='none';
   drawMe();applyUser(myId);
 };
 document.getElementById('saveCountry').onclick=function(){
   let code=countrySel.value;
   if(code==myCountry)return;
-  if(code=='CUK'){setCountry('CUK');return;}
-  if(daysLeft('cukhhin-country-time',90)>0){
-    alert(T[lang].country90);countrySel.value=myCountry;return;
-  }
-  sset('cukhhin-country-time',String(Date.now()));setCountry(code);
+  setCountry(code);
 };
 document.getElementById('toCukhhinia').onclick=function(){setCountry('CUK');};
 function setView(v){
@@ -372,19 +458,282 @@ function setView(v){
   document.getElementById('settings').style.display=v=='settings'?'block':'none';
   document.getElementById('mePanel').style.display=v=='me'?'block':'none';
   document.getElementById('boardPanel').style.display=v=='board'?'block':'none';
+  document.getElementById('notifPanel').style.display=v=='notif'?'block':'none';
+  document.getElementById('meetingPanel').style.display=v=='meeting'?'block':'none';
   document.getElementById('feed').style.display=v=='feed'?'block':'none';
   if(v!='feed')document.getElementById('form').style.display='none';
   if(v=='board')drawRec();
+  if(v=='notif'){
+    drawNotifs();
+    lastSeenNotif=Date.now();
+    sset('cukhhin-notif-seen',String(lastSeenNotif));
+    drawBadge();
+  }
+  if(v=='meeting')drawFriends();
   window.scrollTo(0,0);
 }
 document.getElementById('navSettings').onclick=function(){setView('settings');};
 document.getElementById('navMe').onclick=function(){setView('me');drawMe();};
 document.getElementById('navBoard').onclick=function(){setView('board');};
+document.getElementById('navNotif').onclick=function(){setView('notif');};
+document.getElementById('chatsBtn').onclick=function(){setView('meeting');};
+document.getElementById('createMeetingBtn').onclick=function(){setView('meeting');};
 document.getElementById('navPlus').onclick=function(){
   let wasFeed=(view=='feed');setView('feed');
   let f=document.getElementById('form');
   f.style.display=(!wasFeed||f.style.display!='table')?'table':'none';
   window.scrollTo(0,0);
+};
+function drawFriends(){
+  let box=document.getElementById('friendList');box.innerHTML='';
+  let ids=myChats.slice();
+  Object.keys(myFriends).forEach(function(id){
+    if(myFriends[id]&&!ids.includes(id))ids.push(id);
+  });
+  if(!ids.length){box.textContent=T[lang].noChats;return;}
+  ids.forEach(function(id){
+    listenUser(id);
+    let d=document.createElement('div');d.className='friendItem';
+    let b=document.createElement('button');
+    b.innerHTML='<img class="chatUserAva" data-uid="'+id+'" src="'+((userData[id]||{}).avatar||DEFAULT_AVA)+'"> ';
+    b.appendChild(document.createTextNode(T[lang].chatWith+id+
+      (isBlocked(id)?T[lang].blocked:(myFriends[id]?'':T[lang].request5))));
+    b.onclick=function(){openChat(id);};
+    d.appendChild(b);box.appendChild(d);
+  });
+}
+function drawNotifs(){
+  let box=document.getElementById('notifList');box.innerHTML='';
+  let ids=Object.keys(notifs).filter(function(id){
+    return notifs[id]&&!isBlocked(notifs[id].from);
+  });
+  if(!ids.length){box.textContent=T[lang].emptyShort;return;}
+  ids.sort(function(a,b){return (notifs[b].time||0)-(notifs[a].time||0);});
+  ids.forEach(function(id){
+    let n=notifs[id],d=document.createElement('div');
+    d.className='notifItem';
+    if(n.type=='friend'&&n.status=='pending'){
+      d.textContent='ID:'+n.from+T[lang].wantsFriend;
+      let yes=document.createElement('button');yes.textContent=T[lang].accept;
+      yes.onclick=function(){
+        if(friendsNode){
+          friendsNode.get(myId).get(n.from).put({v:1});
+          friendsNode.get(n.from).get(myId).put({v:1});
+        }
+        myFriends[n.from]=1;rememberChat(n.from);drawFriends();
+        if(notifNode)notifNode.get(myId).get(id).put({type:'friend',from:n.from,status:'accepted',time:n.time});
+        if(notifNode)notifNode.get(n.from).get('a'+id).put({type:'accepted',from:myId,status:'info',time:Date.now()});
+        n.status='accepted';drawNotifs();
+      };
+      let no=document.createElement('button');no.textContent=T[lang].decline;
+      no.onclick=function(){
+        if(notifNode)notifNode.get(myId).get(id).put({type:'friend',from:n.from,status:'rejected',time:n.time});
+        n.status='rejected';drawNotifs();
+      };
+      let chat=document.createElement('button');chat.textContent=T[lang].chat;
+      chat.onclick=function(){rememberChat(n.from);setView('meeting');openChat(n.from);};
+      let block=document.createElement('button');block.textContent=T[lang].block;
+      block.onclick=function(){
+        if(!blockedUsers.includes(n.from))blockedUsers.push(n.from);
+        sset('cukhhin-blocked',JSON.stringify(blockedUsers));
+        drawNotifs();drawBadge();
+      };
+      d.appendChild(yes);d.appendChild(no);d.appendChild(chat);d.appendChild(block);
+    }else if(n.type=='like'){
+      d.textContent='ID:'+n.from+T[lang].likedYour;
+    }else if(n.type=='comment'){
+      d.textContent='ID:'+n.from+T[lang].commentedYour;
+    }else if(n.type=='accepted'){
+      d.textContent='ID:'+n.from+T[lang].acceptedYour;
+    }else if(n.status=='accepted'){
+      d.textContent=T[lang].youAccepted+n.from;
+    }else if(n.status=='rejected'){
+      d.textContent=T[lang].youDeclined+n.from;
+    }else{
+      d.textContent=T[lang].notifFrom+(n.from||'?');
+    }
+    box.appendChild(d);
+  });
+}
+document.getElementById('friendIdInput').oninput=function(){
+  let id=this.value.trim();
+  let box=document.getElementById('friendSearchResult');
+  if(!id){box.style.display='none';return;}
+  box.style.display='block';
+  document.getElementById('searchIdText').textContent='ID:'+id;
+  document.getElementById('searchAva').src=(userData[id]||{}).avatar||DEFAULT_AVA;
+  listenUser(id);
+};
+document.getElementById('addFriendBtn').onclick=function(){
+  let id=document.getElementById('friendIdInput').value.trim();
+  if(!id){alert(T[lang].writeFriendId);return;}
+  if(id==myId){alert(T[lang].thisYourId);return;}
+  if(myFriends[id]){rememberChat(id);openChat(id);return;}
+  if(!notifNode){alert(T[lang].waitConnect);return;}
+  let nid='f'+myId+Date.now();
+  notifNode.get(id).get(nid).put({type:'friend',from:myId,status:'pending',time:Date.now()});
+  rememberChat(id);
+  document.getElementById('friendIdInput').value='';
+  document.getElementById('friendSearchResult').style.display='none';
+  drawFriends();
+  openChat(id);
+};
+function chatIdFor(id){return [myId,id].sort().join('_');}
+function openChat(id){
+  rememberChat(id);
+  listenUser(id);
+  currentFriend=id;currentChat=chatIdFor(id);
+  document.getElementById('chatArea').style.display='block';
+  document.getElementById('chatTitle').innerHTML=
+    '<img class="chatUserAva" data-uid="'+id+'" src="'+((userData[id]||{}).avatar||DEFAULT_AVA)+'"> '+
+    T[lang].meetingWith+id+(myFriends[id]?'':T[lang].untilAccept);
+  document.getElementById('blockBtn').textContent=
+    isBlocked(id)?T[lang].unblock:T[lang].block;
+  chatMsgs[currentChat]=chatMsgs[currentChat]||{};
+  drawChat();
+  if(meetingNode&&!chatListened[currentChat]){
+    chatListened[currentChat]=true;
+    let cid=currentChat;
+    meetingNode.get(cid).map().on(function(m,mid){
+      if(!m||(!m.text&&!m.img))return;
+      chatMsgs[cid][mid]=m;
+      if(currentChat==cid)drawChat();
+    });
+  }
+}
+document.getElementById('blockBtn').onclick=function(){
+  if(!currentFriend)return;
+  if(isBlocked(currentFriend)){
+    blockedUsers=blockedUsers.filter(function(x){return x!=currentFriend;});
+  }else{
+    blockedUsers.push(currentFriend);
+  }
+  sset('cukhhin-blocked',JSON.stringify(blockedUsers));
+  openChat(currentFriend);drawFriends();drawNotifs();drawBadge();
+};
+function drawChat(){
+  let box=document.getElementById('chatBox');box.innerHTML='';
+  let msgs=Object.values(chatMsgs[currentChat]||{}).filter(function(m){
+    return !isBlocked(m.uid);
+  });
+  msgs.sort(function(a,b){return (a.time||0)-(b.time||0);});
+  if(!msgs.length){box.textContent=T[lang].noMessages;return;}
+  msgs.forEach(function(m){
+    let d=document.createElement('div');
+    d.className='chatMsg'+(m.uid==myId?' chatMe':'');
+    if(m.img){
+      let who=document.createElement('div');
+      who.textContent=m.uid==myId?T[lang].youMsg:'ID:'+m.uid+': ';
+      let im=document.createElement('img');
+      im.className='stickerImg';im.src=m.img;
+      d.appendChild(who);d.appendChild(im);
+    }else{
+      d.textContent=(m.uid==myId?T[lang].youMsg:'ID:'+m.uid+': ')+m.text;
+    }
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function sendChatMsg(text,img){
+  if(!currentChat)return false;
+  if(isBlocked(currentFriend))return false;
+  if(!myFriends[currentFriend]){
+    let myCount=Object.values(chatMsgs[currentChat]||{}).filter(function(m){
+      return m.uid==myId;
+    }).length;
+    if(myCount>=5){
+      alert(T[lang].sent5a+currentFriend+T[lang].sent5b);
+      return false;
+    }
+  }
+  let mid='m'+Date.now()+Math.random().toString(36).slice(2,6);
+  let m={text:text||'',img:img||'',uid:myId,time:Date.now()};
+  chatMsgs[currentChat][mid]=m;drawChat();
+  if(meetingNode)meetingNode.get(currentChat).get(mid).put(m);
+  return true;
+}
+document.getElementById('chatSendBtn').onclick=function(){
+  let inp=document.getElementById('chatInput');
+  let text=inp.value.trim();
+  if(!text)return;
+  if(sendChatMsg(text,''))inp.value='';
+};
+document.getElementById('myStickerBtn').onclick=function(){
+  document.getElementById('stickerFile').click();
+};
+document.getElementById('stickerFile').onchange=function(){
+  if(!this.files[0])return;
+  fileToData(this.files[0],300,function(data){
+    sendChatMsg('',data);
+  });
+  this.value='';
+};
+document.getElementById('tenorBtn').onclick=function(){
+  let p=document.getElementById('tenorPanel');
+  p.style.display=p.style.display=='block'?'none':'block';
+};
+function showStickers(list){
+  let box=document.getElementById('tenorResults');
+  box.innerHTML='';
+  if(!list.length){box.textContent=T[lang].noStickers;return;}
+  list.forEach(function(item){
+    let im=document.createElement('img');
+    im.src=item.small;
+    im.onclick=function(){sendChatMsg('',item.big);};
+    box.appendChild(im);
+  });
+}
+document.getElementById('tenorSearchBtn').onclick=function(){
+  let q=document.getElementById('tenorInput').value.trim()||'cat';
+  let box=document.getElementById('tenorResults');
+  box.textContent=T[lang].searching;
+  fetch('https://tenor.googleapis.com/v2/search?q='+encodeURIComponent(q)+
+    '&key=AIzaSyAyimkuYQYF_FXVALexPuGQctUWRURdCYQ&client_key=cukhhin'+
+    '&limit=20&media_filter=tinygif,gif')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    let list=(data.results||[]).map(function(item){
+      let mf=item.media_formats||{};
+      return {
+        small:(mf.tinygif||mf.gif||{}).url,
+        big:(mf.gif||mf.tinygif||{}).url
+      };
+    }).filter(function(x){return x.small;});
+    if(list.length){showStickers(list);return;}
+    throw new Error('empty');
+  })
+  .catch(function(){
+    fetch('https://api.giphy.com/v1/stickers/search?api_key=dc6zaTOxFJmzC&q='+
+      encodeURIComponent(q)+'&limit=20&rating=g')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      let list=(data.data||[]).map(function(item){
+        let im=item.images||{};
+        return {
+          small:(im.fixed_height_small||im.original||{}).url,
+          big:(im.original||im.fixed_height_small||{}).url
+        };
+      }).filter(function(x){return x.small;});
+      if(list.length){showStickers(list);return;}
+      throw new Error('empty');
+    })
+    .catch(function(){
+      fetch('https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q='+
+        encodeURIComponent(q)+'&limit=20&rating=g')
+      .then(function(r){return r.json();})
+      .then(function(data){
+        let list=(data.data||[]).map(function(item){
+          let im=item.images||{};
+          return {
+            small:(im.fixed_height_small||im.original||{}).url,
+            big:(im.original||im.fixed_height_small||{}).url
+          };
+        }).filter(function(x){return x.small;});
+        showStickers(list);
+      })
+      .catch(function(){showStickers([]);});
+    });
+  });
 };
 function drawRec(){
   let q=document.getElementById('searchInput').value.trim().toLowerCase();
@@ -435,9 +784,11 @@ function drawSiteBanner(){
     ?'https://files.catbox.moe/cagibj.jpg'
     :'https://files.catbox.moe/hx7sq6.jpg';
 }
+if(sget('cukhhin-theme')=='dark')document.body.classList.add('dark');
 drawSiteBanner();
 document.getElementById('themeBtn').onclick=function(){
   document.body.classList.toggle('dark');drawSiteBanner();
+  sset('cukhhin-theme',document.body.classList.contains('dark')?'dark':'light');
 };
 function fileToData(file,max,cb){
   let img=new Image();
@@ -446,7 +797,7 @@ function fileToData(file,max,cb){
     let s=Math.min(1,max/img.width);
     c.width=img.width*s;c.height=img.height*s;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    cb(c.toDataURL('image/jpeg',0.7));
+    cb(c.toDataURL('image/png'));
   };
   img.src=URL.createObjectURL(file);
 }
@@ -479,6 +830,22 @@ function applyChanInfo(ch){
     if(d.dataset.chan!=ch)return;
     let a=d.querySelector('.chanAva');
     if(info.avatar){a.src=info.avatar;a.style.display='inline-block';}
+    let pinBtn=d.querySelector('.pinBtn');
+    if(pinBtn){
+      pinBtn.textContent=T[lang].pin;
+      pinBtn.style.display=isOwner(ch)?'inline-block':'none';
+    }
+    let pinLabel=d.querySelector('.pinLabel');
+    let isPinned=info.pin&&d.dataset.id==info.pin;
+    if(pinLabel){
+      pinLabel.textContent=T[lang].pinned;
+      pinLabel.style.display=isPinned?'block':'none';
+    }
+    d.classList.toggle('pinned',!!isPinned);
+    if(isPinned&&currentChan==ch){
+      let box=document.getElementById('posts');
+      box.insertBefore(d,box.firstChild);
+    }
   });
   updateFormLogo();
 }
@@ -496,6 +863,11 @@ function applyUser(uid){
     d.querySelector('.userAva').src=u.avatar||DEFAULT_AVA;
     if(u.country)d.querySelector('.uflag').innerHTML=flagHtml(u.country);
   });
+  document.querySelectorAll('.chatUserAva').forEach(function(img){
+    if(img.dataset.uid==uid)img.src=u.avatar||DEFAULT_AVA;
+  });
+  if(document.getElementById('friendIdInput').value.trim()==uid)
+    document.getElementById('searchAva').src=u.avatar||DEFAULT_AVA;
 }
 let listened={},listenedUser={};
 function listenUser(uid){
@@ -524,6 +896,7 @@ function listenChan(ch){
     if(info.banner)chanData[ch].banner=info.banner;
     if(info.owner)chanData[ch].owner=info.owner;
     if(info.privacy)chanData[ch].privacy=info.privacy;
+    if(info.pin)chanData[ch].pin=info.pin;
     applyChanInfo(ch);
   });
 }
@@ -575,11 +948,8 @@ document.getElementById('banFile').onchange=function(){
 };
 document.getElementById('file').onchange=function(){
   if(!this.files[0])return;
-  fileToData(this.files[0],800,function(data){
-    imgData=data;
-    let p=document.getElementById('preview');
-    p.src=imgData;p.style.display='block';
-  });
+  openCrop(this.files[0],'post');
+  this.value='';
 };
 function removePost(id){
   delete allPosts[id];
@@ -600,13 +970,15 @@ function renderPost(post,id){
   let pic=post.img?'<img class="postimg" src="'+post.img+'">':'';
   let del=(post.uid==myId)
     ?'<button class="delBtn" title="delete">'+TRASH+'</button>':'';
+  let pin=(post.type=='/Ch/')
+    ?' <button class="pinBtn">'+T[lang].pin+'</button>':'';
   let div=document.createElement('div');
   div.className='thread';div.dataset.chan=chan;
   div.dataset.uid=post.uid||'';div.dataset.id=id;
   if(currentChan&&currentChan!=chan)div.style.display='none';
-  div.innerHTML='<img class="chanAva"> <span class="board chan"></span> <img class="userAva" src="'+DEFAULT_AVA+'"> <span class="name">Anonim</span> <span class="uflag">'+
+  div.innerHTML='<span class="pinLabel"></span><img class="chanAva"> <span class="board chan"></span> <img class="userAva" src="'+DEFAULT_AVA+'"> <span class="name">Anonim</span> <span class="uflag">'+
     flagHtml(post.country||'CUK')+'</span> ID:'+(post.uid||'??????')+
-    ' No. '+post.num+' '+del+' <button class="reportBtn">Report</button><br>'+pic+t+
+    ' No. '+post.num+' '+del+pin+' <button class="reportBtn">Report</button><br>'+pic+t+
     '<br><span class="vote">'+
     '<button class="vbtn" data-n="1"><img src="https://files.catbox.moe/fajyl9.png"></button>'+
     '<b>0</b>'+
@@ -616,6 +988,14 @@ function renderPost(post,id){
   div.querySelector('.chan').textContent=chan;
   div.querySelector('.chan').onclick=function(){
     if(post.type=='/Ch/')openChan(chan);
+  };
+  let pinBtn=div.querySelector('.pinBtn');
+  if(pinBtn)pinBtn.onclick=function(){
+    if(!isOwner(chan))return;
+    chanData[chan]=chanData[chan]||{};
+    chanData[chan].pin=id;
+    if(chanInfo)chanInfo.get(chan).put({pin:id,owner:myId});
+    applyChanInfo(chan);
   };
   div.querySelector('.reportBtn').onclick=function(){
     reportPost=post;reportId=id;
@@ -643,22 +1023,51 @@ function renderPost(post,id){
     if(view=='board')drawRec();
   });
   let seenC={},n=0;
+  let inp=div.querySelector('.crow input');
   function showComment(c,cid){
+    if(c&&c.deleted){
+      div.querySelectorAll('.foot').forEach(function(f){
+        if(f.dataset.cid==cid)f.remove();
+      });
+      return;
+    }
     if(!c||!c.text||seenC[cid])return;
     seenC[cid]=true;n++;
+    let myNum=n;
     let f=document.createElement('div');
-    f.className='foot';
-    f.textContent='['+n+'] '+c.text+' — ID:'+(c.uid||'??????');
+    f.className='foot';f.dataset.cid=cid;
+    let num=document.createElement('span');
+    num.className='comNum';
+    num.textContent='['+myNum+'] ';
+    num.onclick=function(){
+      inp.value='>>'+myNum+' '+inp.value;
+      inp.focus();
+    };
+    let span=document.createElement('span');
+    span.textContent=c.text+' — ID:'+(c.uid||'??????')+' ';
+    f.appendChild(num);
+    f.appendChild(span);
+    if(c.uid==myId){
+      let db=document.createElement('button');
+      db.className='delComBtn';db.title=T[lang].delComment;
+      db.innerHTML='<img src="https://files.catbox.moe/w23wvo.jpg">';
+      db.onclick=function(){
+        if(!confirm(T[lang].delCommentQ))return;
+        f.remove();
+        if(comments)comments.get(id).get(cid).put({deleted:1,text:'',uid:myId});
+      };
+      f.appendChild(db);
+    }
     div.querySelector('.foots').appendChild(f);
   }
   if(comments)comments.get(id).map().on(showComment);
-  let inp=div.querySelector('.crow input');
   div.querySelector('.crow button').onclick=function(){
     if(!inp.value.trim())return;
     let c={text:inp.value.trim(),uid:myId};
     let cid='c'+Date.now()+Math.random().toString(36).slice(2,6);
     showComment(c,cid);
     if(comments)comments.get(id).get(cid).put(c);
+    sendNotifTo(post.uid,'comment');
     inp.value='';
   };
   if(view=='board')drawRec();
@@ -670,6 +1079,7 @@ function vote(id,n,div){
   points[id]=(points[id]||0)-old+next;
   div.querySelector('.vote b').textContent=points[id];
   if(votes)votes.get(id).put({v:points[id]});
+  if(next==1&&allPosts[id])sendNotifTo(allPosts[id].uid,'like');
 }
 document.getElementById('send').onclick=function(){
   let subject=document.getElementById('subject').value;
@@ -704,14 +1114,29 @@ document.getElementById('send').onclick=function(){
 };
 function initGun(){
   try{
-    let gun=Gun(['https://relay.peer.ooo/gun','https://gun.ankush.one/gun','https://gun.defucc.me/gun']);
+    let gun=Gun(['https://relay.peer.ooo/gun','https://gun.ankush.one/gun','https://peer.wallie.io/gun','https://gun.defucc.me/gun']);
     board=gun.get('cukhhin-posts-2026');
     votes=gun.get('cukhhin-votes2-2026');
     comments=gun.get('cukhhin-comments-2026');
     subsNode=gun.get('cukhhin-subs-2026');
     chanInfo=gun.get('cukhhin-chaninfo-2026');
     profiles=gun.get('cukhhin-profiles-2026');
+    friendsNode=gun.get('cukhhin-friends-2026');
+    notifNode=gun.get('cukhhin-notifs-2026');
+    meetingNode=gun.get('cukhhin-meeting-2026');
     profiles.get(myId).put({avatar:myAvatar,country:myCountry});
+    friendsNode.get(myId).map().on(function(data,id){
+      myFriends[id]=(data&&data.v)||0;
+      if(myFriends[id])rememberChat(id);
+      if(view=='meeting')drawFriends();
+    });
+    notifNode.get(myId).map().on(function(n,id){
+      if(!n)return;
+      notifs[id]=n;
+      if(n.from)rememberChat(n.from);
+      if(view=='notif')drawNotifs();
+      drawBadge();
+    });
     board.map().on(function(post,id){
       if(post&&post.deleted){removePost(id);return;}
       renderPost(post,id);
