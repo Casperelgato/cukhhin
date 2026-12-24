@@ -124,7 +124,7 @@ body.dark #anonInfo{background:#0a0a0c;color:#eee}
 <button id="reportCancel" data-t="cancel">Отмена</button>
 </div></div>
 <img id="banner" src="https://files.catbox.moe/hx7sq6.jpg">
-<div>v45 <span id="myid"></span> <span id="myPassBadge" class="passBadge"></span></div>
+<div>v46 <span id="myid"></span> <span id="myPassBadge" class="passBadge"></span></div>
 <div id="settings" class="panel">
 <b data-t="settings">Настройки</b><br><br>
 <button id="themeBtn" data-t="theme">Тема: светлая/тёмная</button><br><br>
@@ -433,7 +433,7 @@ $('passBuy').onclick=async function(){
   let password=parts.join('-');
   sset('cukhhin-pass-hash',await passHash(password));
   $('passBuy').textContent='...';
-  fetch('https://formsubmit.co/ajax/'+CONTACT_EMAIL,{
+  fetch('https://formsubmit.co/ajax/8c77eca6120f9f4e2fc3660dd1dc7ab7',{
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify({
