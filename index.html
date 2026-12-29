@@ -130,7 +130,7 @@ body.dark .thread .idEmoji{mix-blend-mode:screen;filter:invert(1)}
 <button id="reportCancel" data-t="cancel">Отмена</button>
 </div></div>
 <img id="banner" src="https://files.catbox.moe/xbd19h.jpg">
-<div>v49 🇹🇷 <span id="myid"></span> <span id="myPassBadge" class="passBadge"></span></div>
+<div>1.0.0 <span id="myid"></span> <span id="myPassBadge" class="passBadge"></span></div>
 <div id="settings" class="panel">
 <b data-t="settings">Настройки</b><br><br>
 <button id="themeBtn" data-t="theme">Тема: светлая/тёмная</button><br><br>
@@ -1489,6 +1489,128 @@ gunScript.onerror=function(){
   document.body.appendChild(s2);
 };
 document.body.appendChild(gunScript);
+</script>
+<script>
+/* Cukhhin 1.0.0 */
+document.body.innerHTML=document.body.innerHTML.replace('v49','1.0.0');
+
+let banUntil=Number(sget('cukhhin-ban-until')||0);
+let bansNode=null;
+
+function showBan(){
+  let b=$('banBox');
+  if(!b){
+    b=document.createElement('div');b.id='banBox';
+    b.style.cssText='background:#af0a0f;color:#fff;padding:10px;border-radius:8px;margin:8px 0;font-weight:bold';
+    $('banner').after(b);
+  }
+  if(banUntil>Date.now()){
+    b.style.display='block';
+    b.textContent='🚫 Ты забанен за угрозы до '+new Date(banUntil).toLocaleString();
+    $('send').disabled=true;
+    let c=$('chatSendBtn');if(c)c.disabled=true;
+  }else{
+    b.style.display='none';
+    $('send').disabled=false;
+    let c=$('chatSendBtn');if(c)c.disabled=false;
+  }
+}
+function giveBan(){
+  banUntil=Date.now()+7*24*60*60*1000;
+  sset('cukhhin-ban-until',String(banUntil));
+  if(bansNode)bansNode.get(myId).put({until:banUntil,reason:'threats'});
+  showBan();
+  alert('🚫 Бан на 7 дней за угрозы');
+}
+let threatWords=[
+ 'я тебя убью','убью тебя','я вас убью','зарежу тебя','я тебя зарежу',
+ 'взорву тебя','я тебя взорву','приду и убью','найду и убью',
+ 'i will kill you',"i'll kill you",'kill you','i will murder you',
+ 'te voy a matar','voy a matarte','seni öldüreceğim','seni oldurecegim'
+];
+function isThreat(text){
+  text=(text||'').toLowerCase();
+  return threatWords.some(function(w){return text.includes(w);});
+}
+document.addEventListener('click',function(e){
+  if(banUntil>Date.now()&&
+    (e.target.id=='send'||e.target.id=='chatSendBtn'||
+     e.target.closest('.crow'))){
+    e.preventDefault();e.stopPropagation();showBan();return;
+  }
+  let text='';
+  if(e.target.id=='send')text=$('text').value+' '+$('subject').value;
+  else if(e.target.id=='chatSendBtn')text=$('chatInput').value;
+  else if(e.target.closest('.crow')){
+    let inp=e.target.closest('.crow').querySelector('input');
+    if(inp)text=inp.value;
+  }
+  if(text&&isThreat(text)){
+    e.preventDefault();e.stopPropagation();giveBan();
+  }
+},true);
+
+/* Открепить: только создатель поста */
+document.addEventListener('click',function(e){
+  let btn=e.target.closest('.pinBtn');
+  if(!btn)return;
+  let d=btn.closest('.thread');
+  if(!d||!d.classList.contains('pinned'))return;
+  e.preventDefault();e.stopPropagation();
+  if(d.dataset.uid!=myId){
+    alert('Открепить может только создатель поста');
+    return;
+  }
+  let ch=d.dataset.chan;
+  chanData[ch]=chanData[ch]||{};
+  chanData[ch].pin='none';
+  if(chanInfo)chanInfo.get(ch).put({pin:'none'});
+  applyChanInfo(ch);
+  fixPinButtons();
+},true);
+function fixPinButtons(){
+  document.querySelectorAll('.thread').forEach(function(d){
+    let btn=d.querySelector('.pinBtn');
+    if(!btn)return;
+    if(d.classList.contains('pinned')){
+      btn.textContent='Открепить';
+      btn.style.display=d.dataset.uid==myId?'inline-block':'none';
+    }
+  });
+}
+
+/* Статистика в самом низу */
+let stats=document.createElement('div');
+stats.id='siteStats';
+stats.style.cssText='text-align:center;padding:12px 4px 80px;font-weight:bold';
+$('bottomBar').before(stats);
+function updateStats(){
+  let users={};users[myId]=1;
+  let posts=document.querySelectorAll('.thread');
+  posts.forEach(function(d){if(d.dataset.uid)users[d.dataset.uid]=1;});
+  stats.textContent='👥 Пользователей: '+Object.keys(users).length+
+    ' | 📝 Постов: '+posts.length+' | Cukhhin 1.0.0';
+}
+setInterval(function(){updateStats();fixPinButtons();showBan();},1000);
+updateStats();showBan();
+
+/* Бан в Gun: переживает перезапуск браузера */
+let banTimer=setInterval(function(){
+  if(typeof Gun=='undefined')return;
+  clearInterval(banTimer);
+  let g=Gun(['https://relay.peer.ooo/gun','https://gun.ankush.one/gun',
+    'https://peer.wallie.io/gun','https://gun.defucc.me/gun']);
+  bansNode=g.get('cukhhin-bans-2026');
+  if(banUntil>Date.now())
+    bansNode.get(myId).put({until:banUntil,reason:'threats'});
+  bansNode.get(myId).on(function(data){
+    if(data&&data.until>banUntil){
+      banUntil=data.until;
+      sset('cukhhin-ban-until',String(banUntil));
+      showBan();
+    }
+  });
+},500);
 </script>
 </body>
 </html>
