@@ -1492,8 +1492,9 @@ document.body.appendChild(gunScript);
 </script>
 <script>
 /* Cukhhin 1.0.0 */
-document.body.innerHTML=document.body.innerHTML.replace('v49','1.0.0');
 
+let verDiv=$('myid').parentNode;
+verDiv.firstChild.textContent=verDiv.firstChild.textContent.replace('v49','1.0.0');
 let banUntil=Number(sget('cukhhin-ban-until')||0);
 let bansNode=null;
 
