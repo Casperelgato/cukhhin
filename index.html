@@ -1321,7 +1321,7 @@ function renderPost(post,id){
   div.innerHTML='<span class="pinLabel"></span><img class="chanAva"> '+
     '<span class="board chan"></span> <img class="userAva" src="'+DEFAULT_AVA+'"> '+
     '<span class="name">Anonim</span> <span class="uflag">'+flagHtml(post.country||'CUK')+
-    '</span> ID:'+(post.uid||'??????')+
+    '</span> ID:'+(post.uid||(()=>{let s=post.ip?post.ip+chan:String(id),h=0;for(let c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36).slice(0,8)})()')+
     '<span class="passShow passBadge"></span> No. '+post.num+
     ' <span class="ptime">'+timeAgo(post,id)+'</span> '+
     (post.uid==myId?'<button class="delBtn">'+TRASH+'</button>':'')+
