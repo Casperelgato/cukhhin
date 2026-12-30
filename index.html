@@ -1286,6 +1286,22 @@ function removePost(id){
   });
   if(view=='board')safe(drawRec);
 }
+function esc(s){
+  return (s||'').replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmt(s){
+  s=(s||'')
+    .replace(/<b>(.*?)<\/b>/gi,'*$1*')
+    .replace(/<i>(.*?)<\/i>/gi,'~$1~');
+  return s.split('\n').map(function(line){
+    let green=line.startsWith('>');
+    let t=esc(line)
+      .replace(/\*([^*]+)\*/g,'<b>$1</b>')
+      .replace(/~([^~]+)~/g,'<i>$1</i>');
+    return green?'<span class="green">'+t+'</span>':t;
+  }).join('<br>');
+}
 function renderPost(post,id){
   if(!post||post.deleted||shown[id])return;
   if(!post.text&&!post.img&&!post.subject)return;
