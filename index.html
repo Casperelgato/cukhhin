@@ -303,7 +303,7 @@ let EMOJIS=[
 'https://files.catbox.moe/mec369.png'
 ];
 let myId=sget('cukhhin-id');
-if(!myId){myId=Math.random().toString(36).slice(2,8);sset('cukhhin-id',myId);}
+if(!myId){myId=prompt('Введи свой ID')||'guest';sset('cukhhin-id',myId);}
 $('myid').textContent='ID: '+myId;
 $('meId').textContent='ID: '+myId;
 $('meId').onclick=()=>{let v=prompt('Старый ID');if(v){sset('cukhhin-id',v.trim());location.reload();}};
